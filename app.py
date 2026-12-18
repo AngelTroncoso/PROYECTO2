@@ -1,7 +1,7 @@
 """
 app.py  —  TikTok Analytics Platform (PACE Pipeline)
 A generic binary-classification web app: upload any CSV, pick target + text columns,
-run the full PACE pipeline (EDA → Feature Engineering → Training → Evaluation → Export).
+run the full PACE pipeline (EDA → Feature Engineering → Training → Evaluation → Export → Predict).
 """
 
 import io
@@ -167,6 +167,34 @@ st.markdown(
     .feature-card-title { color: #FFFFFF; font-weight: 700; margin-bottom: 4px; }
     .feature-card-desc { color: #8A8A8A; font-size: 0.8rem; }
 
+    /* ── Predict result cards ── */
+    .predict-claim {
+        background: linear-gradient(135deg, #2A0A14 0%, #1A0A0E 100%);
+        border: 2px solid #FE2C55;
+        border-radius: 20px;
+        padding: 32px;
+        text-align: center;
+        margin: 16px 0;
+    }
+    .predict-opinion {
+        background: linear-gradient(135deg, #0A1A1E 0%, #0A1A2A 100%);
+        border: 2px solid #25F4EE;
+        border-radius: 20px;
+        padding: 32px;
+        text-align: center;
+        margin: 16px 0;
+    }
+    .predict-label {
+        font-size: 2.5rem;
+        font-weight: 900;
+        margin-bottom: 8px;
+    }
+    .predict-prob {
+        font-size: 1rem;
+        color: #8A8A8A;
+        margin-bottom: 16px;
+    }
+
     /* ── General text colours ── */
     h1, h2, h3, h4 { color: #FFFFFF !important; }
     p, label, span { color: #FFFFFF; }
@@ -218,6 +246,7 @@ for key in [
     "X_train", "X_val", "X_test",
     "y_train", "y_val", "y_test",
     "rf_cv", "xgb_cv",
+    "rf_model", "xgb_model",
     "champion_name", "champion_model",
     "val_results", "cv_scores",
     "test_metrics",
@@ -401,8 +430,8 @@ if st.session_state["df_raw"] is None:
 
 else:
     # ── TABS ──────────────────────────────────────────────────────────────────
-    tab_eda, tab_feat, tab_train, tab_eval, tab_export = st.tabs(
-        ["📊 EDA", "🔧 Feature Engineering", "🤖 Model Training", "📈 Evaluation", "💾 Export"]
+    tab_eda, tab_feat, tab_train, tab_eval, tab_export, tab_predict = st.tabs(
+        ["📊 EDA", "🔧 Feature Engineering", "🤖 Model Training", "📈 Evaluation", "💾 Export", "🔮 Predict"]
     )
 
     # ─────────────────────────────────────────────────────────────────────────
@@ -639,12 +668,14 @@ else:
                     with st.spinner("🌲 Training Random Forest (GridSearchCV, 5-fold)…"):
                         rf_cv = mp.train_rf(X_train, y_train)
                         st.session_state["rf_cv"] = rf_cv
+                        st.session_state["rf_model"] = rf_cv.best_estimator_
 
                     st.success(f"✅ RF best recall (CV): **{rf_cv.best_score_:.4f}**")
 
                     with st.spinner("⚡ Training XGBoost (GridSearchCV, 5-fold)…"):
                         xgb_cv = mp.train_xgb(X_train, y_train)
                         st.session_state["xgb_cv"] = xgb_cv
+                        st.session_state["xgb_model"] = xgb_cv.best_estimator_
 
                     st.success(f"✅ XGB best recall (CV): **{xgb_cv.best_score_:.4f}**")
 
@@ -718,6 +749,12 @@ else:
             xgb_cv         = st.session_state["xgb_cv"]
             feature_cols   = st.session_state["feature_cols"]
             cv_scores      = st.session_state["cv_scores"]
+            X_val          = st.session_state["X_val"]
+            y_val          = st.session_state["y_val"]
+            X_train        = st.session_state["X_train"]
+            y_train        = st.session_state["y_train"]
+            rf_model       = st.session_state["rf_model"]
+            xgb_model      = st.session_state["xgb_model"]
 
             # ── Champion banner ───────────────────────────────────────────────
             st.markdown(
@@ -848,7 +885,6 @@ else:
                             name=model_name,
                             line=dict(color=color, width=2),
                             fillcolor=color.replace("#", "rgba(").rstrip(")") + ",0.15)",
-                            # simple rgba workaround: use known colours
                         )
                     )
                 # Override fill with named colours since hex->rgba string building is fragile
@@ -873,6 +909,157 @@ else:
                     legend=dict(bgcolor="#1A1A2E"),
                 )
                 st.plotly_chart(fig_radar, use_container_width=True)
+
+            # ─────────────────────────────────────────────────────────────────
+            # FEATURE A — Enhanced Metrics
+            # ─────────────────────────────────────────────────────────────────
+            st.markdown('<div class="neon-divider"></div>', unsafe_allow_html=True)
+            st.subheader("📉 Enhanced Evaluation Metrics")
+
+            from sklearn.metrics import roc_curve, auc, precision_recall_curve
+
+            # ── A1. ROC / AUC Curve ───────────────────────────────────────────
+            with st.expander("ROC / AUC Curve — RF vs XGB", expanded=True):
+                try:
+                    rf_proba  = rf_model.predict_proba(X_val)[:, 1]
+                    xgb_proba = xgb_model.predict_proba(X_val)[:, 1]
+
+                    rf_fpr,  rf_tpr,  _ = roc_curve(y_val, rf_proba)
+                    xgb_fpr, xgb_tpr, _ = roc_curve(y_val, xgb_proba)
+                    rf_auc  = auc(rf_fpr,  rf_tpr)
+                    xgb_auc = auc(xgb_fpr, xgb_tpr)
+
+                    fig_roc = go.Figure()
+                    # Diagonal reference
+                    fig_roc.add_trace(go.Scatter(
+                        x=[0, 1], y=[0, 1],
+                        mode="lines",
+                        line=dict(color="#8A8A8A", dash="dash", width=1),
+                        name="Random Classifier",
+                        showlegend=True,
+                    ))
+                    fig_roc.add_trace(go.Scatter(
+                        x=rf_fpr, y=rf_tpr,
+                        mode="lines",
+                        line=dict(color="#FE2C55", width=2),
+                        name=f"Random Forest (AUC={rf_auc:.3f})",
+                    ))
+                    fig_roc.add_trace(go.Scatter(
+                        x=xgb_fpr, y=xgb_tpr,
+                        mode="lines",
+                        line=dict(color="#25F4EE", width=2),
+                        name=f"XGBoost (AUC={xgb_auc:.3f})",
+                    ))
+                    fig_roc.update_layout(
+                        title="ROC Curve Comparison",
+                        xaxis_title="False Positive Rate",
+                        yaxis_title="True Positive Rate",
+                        legend=dict(bgcolor="#1A1A2E"),
+                        **PLOTLY_LAYOUT,
+                    )
+                    st.plotly_chart(fig_roc, use_container_width=True)
+                except Exception as e:
+                    st.warning(f"Could not plot ROC curve: {e}")
+
+            # ── A2. Precision-Recall Curve ────────────────────────────────────
+            with st.expander("Precision-Recall Curve — RF vs XGB", expanded=True):
+                try:
+                    rf_proba  = rf_model.predict_proba(X_val)[:, 1]
+                    xgb_proba = xgb_model.predict_proba(X_val)[:, 1]
+
+                    rf_prec,  rf_rec,  _ = precision_recall_curve(y_val, rf_proba)
+                    xgb_prec, xgb_rec, _ = precision_recall_curve(y_val, xgb_proba)
+
+                    fig_pr = go.Figure()
+                    fig_pr.add_trace(go.Scatter(
+                        x=rf_rec, y=rf_prec,
+                        mode="lines",
+                        line=dict(color="#FE2C55", width=2),
+                        name="Random Forest",
+                    ))
+                    fig_pr.add_trace(go.Scatter(
+                        x=xgb_rec, y=xgb_prec,
+                        mode="lines",
+                        line=dict(color="#25F4EE", width=2),
+                        name="XGBoost",
+                    ))
+                    fig_pr.update_layout(
+                        title="Precision-Recall Curve Comparison",
+                        xaxis_title="Recall",
+                        yaxis_title="Precision",
+                        legend=dict(bgcolor="#1A1A2E"),
+                        **PLOTLY_LAYOUT,
+                    )
+                    st.plotly_chart(fig_pr, use_container_width=True)
+                except Exception as e:
+                    st.warning(f"Could not plot Precision-Recall curve: {e}")
+
+            # ── A3. Learning Curve ────────────────────────────────────────────
+            with st.expander("Learning Curve — Champion Model", expanded=False):
+                try:
+                    from sklearn.model_selection import learning_curve as sk_learning_curve
+                    with st.spinner("Computing learning curve (this may take a moment)…"):
+                        train_sizes_abs, train_scores, val_scores = sk_learning_curve(
+                            champion_model,
+                            X_train,
+                            y_train,
+                            cv=5,
+                            scoring="recall",
+                            train_sizes=np.linspace(0.1, 1.0, 10),
+                            n_jobs=-1,
+                        )
+
+                    train_mean = train_scores.mean(axis=1)
+                    train_std  = train_scores.std(axis=1)
+                    val_mean   = val_scores.mean(axis=1)
+                    val_std    = val_scores.std(axis=1)
+
+                    fig_lc = go.Figure()
+
+                    # Training score band (upper then lower, fill between)
+                    fig_lc.add_trace(go.Scatter(
+                        x=np.concatenate([train_sizes_abs, train_sizes_abs[::-1]]),
+                        y=np.concatenate([train_mean + train_std, (train_mean - train_std)[::-1]]),
+                        fill="toself",
+                        fillcolor="rgba(254,44,85,0.15)",
+                        line=dict(color="rgba(255,255,255,0)"),
+                        name="Train ± std",
+                        showlegend=True,
+                    ))
+                    fig_lc.add_trace(go.Scatter(
+                        x=train_sizes_abs, y=train_mean,
+                        mode="lines+markers",
+                        line=dict(color="#FE2C55", width=2),
+                        name="Train Score",
+                    ))
+
+                    # Validation score band
+                    fig_lc.add_trace(go.Scatter(
+                        x=np.concatenate([train_sizes_abs, train_sizes_abs[::-1]]),
+                        y=np.concatenate([val_mean + val_std, (val_mean - val_std)[::-1]]),
+                        fill="toself",
+                        fillcolor="rgba(37,244,238,0.15)",
+                        line=dict(color="rgba(255,255,255,0)"),
+                        name="Val ± std",
+                        showlegend=True,
+                    ))
+                    fig_lc.add_trace(go.Scatter(
+                        x=train_sizes_abs, y=val_mean,
+                        mode="lines+markers",
+                        line=dict(color="#25F4EE", width=2),
+                        name="Validation Score",
+                    ))
+
+                    fig_lc.update_layout(
+                        title=f"Learning Curve — Champion Model ({champion_name})",
+                        xaxis_title="Training Set Size",
+                        yaxis_title="Recall",
+                        legend=dict(bgcolor="#1A1A2E"),
+                        **PLOTLY_LAYOUT,
+                    )
+                    st.plotly_chart(fig_lc, use_container_width=True)
+                except Exception as e:
+                    st.warning(f"Could not compute learning curve: {e}")
 
     # ─────────────────────────────────────────────────────────────────────────
     # TAB 5 — Export
@@ -960,3 +1147,221 @@ else:
             st.markdown('<div class="neon-divider"></div>', unsafe_allow_html=True)
             st.subheader("Preview: Predictions")
             st.dataframe(pred_df.head(20), use_container_width=True)
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # TAB 6 — 🔮 Predict
+    # ─────────────────────────────────────────────────────────────────────────
+    with tab_predict:
+        st.subheader("🔮 Predict — Individual & Batch")
+
+        if st.session_state["champion_model"] is None:
+            st.info(
+                "⚠️ No trained model found. Run the **🤖 Model Training** pipeline first, "
+                "then come back here to make predictions."
+            )
+        else:
+            champion_model = st.session_state["champion_model"]
+            champion_name  = st.session_state["champion_name"]
+            X_train        = st.session_state["X_train"]
+            feature_cols   = st.session_state["feature_cols"]
+
+            # ── B1. Individual prediction form ────────────────────────────────
+            st.markdown("### 🎯 Individual Prediction")
+
+            all_features = list(X_train.columns)
+            show_features = all_features[:15]
+            if len(all_features) > 15:
+                st.caption(
+                    f"Showing top 15 most important features out of {len(all_features)} total."
+                )
+
+            # Determine feature types from training data
+            with st.form("predict_form"):
+                input_vals = {}
+                # Render inputs in a 3-column grid
+                n_cols = 3
+                rows_needed = (len(show_features) + n_cols - 1) // n_cols
+                for row_i in range(rows_needed):
+                    cols = st.columns(n_cols)
+                    for col_i, col_widget in enumerate(cols):
+                        feat_idx = row_i * n_cols + col_i
+                        if feat_idx >= len(show_features):
+                            break
+                        feat = show_features[feat_idx]
+                        col_series = X_train[feat]
+                        unique_vals = col_series.dropna().unique()
+                        # Binary 0/1 feature
+                        if set(unique_vals).issubset({0, 1, 0.0, 1.0}):
+                            choice = col_widget.selectbox(
+                                feat,
+                                options=["No (0)", "Yes (1)"],
+                                key=f"pred_{feat}",
+                            )
+                            input_vals[feat] = 1 if choice == "Yes (1)" else 0
+                        else:
+                            # Numeric input — use mean as default
+                            default_val = float(col_series.mean()) if not col_series.empty else 0.0
+                            min_val = float(col_series.min()) if not col_series.empty else 0.0
+                            max_val = float(col_series.max()) if not col_series.empty else 1.0
+                            input_vals[feat] = col_widget.number_input(
+                                feat,
+                                value=default_val,
+                                min_value=min_val,
+                                max_value=max_val,
+                                key=f"pred_{feat}",
+                            )
+
+                predict_btn = st.form_submit_button("🔮 Predict", type="primary")
+
+            if predict_btn:
+                try:
+                    # Build input row aligned to full feature set
+                    input_row = pd.DataFrame(
+                        [{f: input_vals.get(f, float(X_train[f].mean())) for f in all_features}]
+                    )
+
+                    pred_label  = champion_model.predict(input_row)[0]
+                    pred_proba  = champion_model.predict_proba(input_row)[0]
+                    # Probability of the positive class (class 1 = claim)
+                    prob_claim  = float(pred_proba[1])
+                    prob_shown  = prob_claim if pred_label == 1 else (1.0 - prob_claim)
+
+                    if pred_label == 1:
+                        st.markdown(
+                            f"""<div class="predict-claim">
+                                    <div class="predict-label" style="color:#FE2C55;">🚨 CLAIM</div>
+                                    <div class="predict-prob">
+                                        The model predicts this video makes a <strong>factual claim</strong>.
+                                    </div>
+                                    <div style="color:#FE2C55; font-size:1.4rem; font-weight:800;">
+                                        Confidence: {prob_claim:.1%}
+                                    </div>
+                                </div>""",
+                            unsafe_allow_html=True,
+                        )
+                        st.progress(prob_claim, text=f"Claim probability: {prob_claim:.1%}")
+                    else:
+                        st.markdown(
+                            f"""<div class="predict-opinion">
+                                    <div class="predict-label" style="color:#25F4EE;">💬 OPINION</div>
+                                    <div class="predict-prob">
+                                        The model predicts this video expresses an <strong>opinion</strong>.
+                                    </div>
+                                    <div style="color:#25F4EE; font-size:1.4rem; font-weight:800;">
+                                        Confidence: {1.0 - prob_claim:.1%}
+                                    </div>
+                                </div>""",
+                            unsafe_allow_html=True,
+                        )
+                        st.progress(1.0 - prob_claim, text=f"Opinion probability: {1.0 - prob_claim:.1%}")
+
+                    # ── B2. SHAP explanation ──────────────────────────────────
+                    st.markdown("#### 🧠 Why this prediction? — SHAP Feature Contributions")
+                    try:
+                        import shap
+                        explainer   = shap.TreeExplainer(champion_model)
+                        shap_values = explainer.shap_values(input_row)
+
+                        # For binary classifiers shap_values may be a list [class0, class1]
+                        if isinstance(shap_values, list):
+                            sv = shap_values[1][0]
+                        else:
+                            # Single array — use as-is (class 1 direction)
+                            sv = shap_values[0] if shap_values.ndim == 2 else shap_values
+
+                        shap_df = pd.DataFrame({
+                            "feature": all_features,
+                            "shap_value": sv,
+                        }).sort_values("shap_value", key=abs, ascending=False).head(10)
+
+                        shap_df["color"] = shap_df["shap_value"].apply(
+                            lambda v: "#FE2C55" if v > 0 else "#25F4EE"
+                        )
+
+                        fig_shap = px.bar(
+                            shap_df,
+                            x="shap_value",
+                            y="feature",
+                            orientation="h",
+                            title="Why this prediction? — SHAP Feature Contributions",
+                            color="shap_value",
+                            color_continuous_scale=["#25F4EE", "#1A1A2E", "#FE2C55"],
+                            color_continuous_midpoint=0,
+                        )
+                        apply_plotly_layout(fig_shap)
+                        fig_shap.update_layout(coloraxis_showscale=False)
+                        st.plotly_chart(fig_shap, use_container_width=True)
+                        st.caption(
+                            "Red bars push toward **CLAIM** (positive SHAP). "
+                            "Cyan bars push toward **OPINION** (negative SHAP)."
+                        )
+                    except ImportError:
+                        st.warning(
+                            "SHAP is not installed. Install it with `pip install shap>=0.44` "
+                            "to see feature contribution explanations."
+                        )
+                    except Exception as shap_err:
+                        st.warning(f"SHAP explanation unavailable: {shap_err}")
+
+                except Exception as pred_err:
+                    st.error(f"Prediction failed: {pred_err}")
+                    st.exception(pred_err)
+
+            st.markdown('<div class="neon-divider"></div>', unsafe_allow_html=True)
+
+            # ── B3. Batch prediction ──────────────────────────────────────────
+            st.markdown("### 📦 Batch Prediction")
+            st.markdown(
+                "Upload a CSV without the target column. "
+                "Predictions will be added and you can download the results."
+            )
+
+            batch_file = st.file_uploader(
+                "Upload batch CSV (no target column required)",
+                type=["csv"],
+                key="batch_upload",
+            )
+
+            if batch_file is not None:
+                try:
+                    batch_raw = pd.read_csv(io.BytesIO(batch_file.read()))
+                    st.info(f"Loaded {len(batch_raw):,} rows × {batch_raw.shape[1]} columns.")
+
+                    with st.spinner("Preprocessing batch data…"):
+                        # Encode categoricals the same way as training
+                        batch_enc = pd.get_dummies(batch_raw, drop_first=True, dtype=int)
+                        # Align columns to training feature set
+                        batch_aligned = batch_enc.reindex(columns=all_features, fill_value=0)
+
+                    with st.spinner("Running batch predictions…"):
+                        batch_preds  = champion_model.predict(batch_aligned)
+                        batch_probas = champion_model.predict_proba(batch_aligned)[:, 1]
+
+                    result_df = batch_raw.copy()
+                    result_df["prediction"]   = batch_preds
+                    result_df["prediction_label"] = [
+                        "CLAIM" if p == 1 else "OPINION" for p in batch_preds
+                    ]
+                    result_df["claim_probability"] = np.round(batch_probas, 4)
+
+                    # Style the prediction_label column
+                    def _color_pred(val):
+                        if val == "CLAIM":
+                            return "background-color: rgba(254,44,85,0.3); color: #FE2C55; font-weight: bold;"
+                        return "background-color: rgba(37,244,238,0.3); color: #25F4EE; font-weight: bold;"
+
+                    styled = result_df.style.applymap(_color_pred, subset=["prediction_label"])
+                    st.dataframe(styled, use_container_width=True)
+
+                    # Download button
+                    batch_csv = result_df.to_csv(index=False).encode("utf-8")
+                    st.download_button(
+                        label="⬇️ Download batch predictions CSV",
+                        data=batch_csv,
+                        file_name="batch_predictions.csv",
+                        mime="text/csv",
+                        use_container_width=True,
+                    )
+                except Exception as batch_err:
+                    st.error(f"Batch prediction failed: {batch_err}")
+                    st.exception(batch_err)
