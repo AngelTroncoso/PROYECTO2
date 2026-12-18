@@ -419,6 +419,106 @@ with st.sidebar:
     )
 
 # ─────────────────────────────────────────────────────────────────────────────
+# PACE Progress Stepper + Breadcrumb
+# ─────────────────────────────────────────────────────────────────────────────
+def _stepper_html() -> str:
+    """Return the PACE stepper HTML with colours computed from session state."""
+    has_file     = st.session_state["df_raw"] is not None
+    has_trained  = st.session_state["rf_cv"] is not None
+    has_champion = st.session_state["champion_model"] is not None
+
+    # Colour tokens
+    DONE   = ("#00C851", "#00C851", "#FFFFFF", "✓")
+    ACTIVE = ("#FE2C55", "#FE2C55", "#FE2C55", None)   # icon filled in below
+    IDLE   = ("#2A2A3E", "#2A2A3E", "#8A8A8A", None)
+
+    def step_tokens(state, default_icon):
+        bg, border, color, icon = state
+        return bg, border, color, (icon if icon else default_icon)
+
+    if has_champion:
+        s1 = step_tokens(DONE,   "📋")
+        s2 = step_tokens(DONE,   "🔍")
+        s3 = step_tokens(DONE,   "🏗️")
+        s4 = step_tokens(DONE,   "🚀")
+        line1 = ("#00C851", "#00C851")
+        line2 = ("#00C851", "#00C851")
+        line3 = ("#00C851", "#00C851")
+    elif has_trained:
+        s1 = step_tokens(DONE,   "📋")
+        s2 = step_tokens(DONE,   "🔍")
+        s3 = step_tokens(DONE,   "🏗️")
+        s4 = step_tokens(ACTIVE, "🚀")
+        line1 = ("#00C851", "#00C851")
+        line2 = ("#00C851", "#00C851")
+        line3 = ("#00C851", "#FE2C55")
+    elif has_file:
+        s1 = step_tokens(DONE,   "📋")
+        s2 = step_tokens(ACTIVE, "🔍")
+        s3 = step_tokens(IDLE,   "🏗️")
+        s4 = step_tokens(IDLE,   "🚀")
+        line1 = ("#00C851", "#FE2C55")
+        line2 = ("#2A2A3E", "#2A2A3E")
+        line3 = ("#2A2A3E", "#2A2A3E")
+    else:
+        s1 = step_tokens(ACTIVE, "📋")
+        s2 = step_tokens(IDLE,   "🔍")
+        s3 = step_tokens(IDLE,   "🏗️")
+        s4 = step_tokens(IDLE,   "🚀")
+        line1 = ("#2A2A3E", "#2A2A3E")
+        line2 = ("#2A2A3E", "#2A2A3E")
+        line3 = ("#2A2A3E", "#2A2A3E")
+
+    def step_div(bg, border, color, icon, label):
+        return f"""
+  <div style='display:flex;flex-direction:column;align-items:center;'>
+    <div style='width:40px;height:40px;border-radius:50%;background:{bg};border:2px solid {border};
+                display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+                transition:all 0.3s;'>{icon}</div>
+    <span style='font-size:0.7rem;color:{color};margin-top:4px;font-weight:600;'>{label}</span>
+  </div>"""
+
+    def line_div(a, b):
+        return f"<div style='flex:1;height:2px;background:linear-gradient(90deg,{a},{b});margin:0 4px;margin-bottom:20px;'></div>"
+
+    html = f"""
+<div style='display:flex;align-items:center;justify-content:center;gap:0;margin:1.5rem 0;
+            padding:1rem;background:#0D0D0D;border-radius:16px;border:1px solid #2A2A3E;'>
+  {step_div(*s1, "PLAN")}
+  {line_div(*line1)}
+  {step_div(*s2, "ANALYZE")}
+  {line_div(*line2)}
+  {step_div(*s3, "CONSTRUCT")}
+  {line_div(*line3)}
+  {step_div(*s4, "EXECUTE")}
+</div>
+"""
+    return html
+
+
+def _breadcrumb_text() -> str:
+    has_file     = st.session_state["df_raw"] is not None
+    has_trained  = st.session_state["rf_cv"] is not None
+    has_champion = st.session_state["champion_model"] is not None
+
+    if has_champion:
+        return "🏆 Pipeline complete — export your model"
+    elif has_trained:
+        return "✓ Model trained — check Evaluation tab →"
+    elif has_file:
+        return "✓ Data loaded — explore in EDA tab →"
+    else:
+        return "Upload your data to begin →"
+
+
+components.html(_stepper_html(), height=120)
+st.markdown(
+    f"<p style='text-align:center;color:#8A8A8A;font-size:0.85rem;margin-bottom:1rem;'>"
+    f"{_breadcrumb_text()}</p>",
+    unsafe_allow_html=True,
+)
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Main area — tabs or landing
 # ─────────────────────────────────────────────────────────────────────────────
 if st.session_state["df_raw"] is None:
@@ -459,6 +559,34 @@ if st.session_state["df_raw"] is None:
                 <div class="feature-card-desc">Automatic champion by recall + F1</div>
             </div>
         </div>
+        <div style='margin-top:3rem;'>
+          <h3 style='text-align:center;color:#FFFFFF;margin-bottom:1.5rem;'>How it works</h3>
+          <div style='display:flex;justify-content:center;align-items:center;gap:0;flex-wrap:wrap;'>
+            <div style='text-align:center;padding:1rem;'>
+              <div style='width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#FE2C55,#25F4EE);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-weight:800;font-size:1.1rem;color:white;'>1</div>
+              <p style='color:#FFFFFF;font-weight:600;font-size:0.9rem;margin:0;'>Upload CSV</p>
+              <p style='color:#8A8A8A;font-size:0.78rem;margin:4px 0 0;'>Any binary classification dataset</p>
+            </div>
+            <div style='width:40px;height:2px;background:linear-gradient(90deg,#FE2C55,#25F4EE);margin-bottom:30px;'></div>
+            <div style='text-align:center;padding:1rem;'>
+              <div style='width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#FE2C55,#25F4EE);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-weight:800;font-size:1.1rem;color:white;'>2</div>
+              <p style='color:#FFFFFF;font-weight:600;font-size:0.9rem;margin:0;'>Explore Data</p>
+              <p style='color:#8A8A8A;font-size:0.78rem;margin:4px 0 0;'>EDA, missing values, distributions</p>
+            </div>
+            <div style='width:40px;height:2px;background:linear-gradient(90deg,#FE2C55,#25F4EE);margin-bottom:30px;'></div>
+            <div style='text-align:center;padding:1rem;'>
+              <div style='width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#FE2C55,#25F4EE);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-weight:800;font-size:1.1rem;color:white;'>3</div>
+              <p style='color:#FFFFFF;font-weight:600;font-size:0.9rem;margin:0;'>Train Models</p>
+              <p style='color:#8A8A8A;font-size:0.78rem;margin:4px 0 0;'>RF + XGBoost with GridSearchCV</p>
+            </div>
+            <div style='width:40px;height:2px;background:linear-gradient(90deg,#FE2C55,#25F4EE);margin-bottom:30px;'></div>
+            <div style='text-align:center;padding:1rem;'>
+              <div style='width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#FE2C55,#25F4EE);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-weight:800;font-size:1.1rem;color:white;'>4</div>
+              <p style='color:#FFFFFF;font-weight:600;font-size:0.9rem;margin:0;'>Get Results</p>
+              <p style='color:#8A8A8A;font-size:0.78rem;margin:4px 0 0;'>Champion model, SHAP, export</p>
+            </div>
+          </div>
+        </div>
         """,
         unsafe_allow_html=True,
     )
@@ -492,19 +620,19 @@ else:
         _kpi_html = f"""
 <div style='display:grid; grid-template-columns: repeat(4,1fr); gap:16px; margin-bottom:24px;'>
   <div class='metric-card' style='background:#1A1A2E;border:1px solid #2A2A3E;border-radius:16px;padding:20px;text-align:center;'>
-    <div style='font-size:0.85rem;color:#8A8A8A;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;'>📊 Total Records</div>
+    <div style='font-size:0.85rem;color:#8A8A8A;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;' title='Total rows after removing missing values'>📊 Total Records</div>
     <div id='cnt0' style='font-size:2.2rem;font-weight:800;background:linear-gradient(135deg,#FE2C55,#25F4EE);-webkit-background-clip:text;-webkit-text-fill-color:transparent;'>0</div>
   </div>
   <div class='metric-card' style='background:#1A1A2E;border:1px solid #2A2A3E;border-radius:16px;padding:20px;text-align:center;'>
-    <div style='font-size:0.85rem;color:#8A8A8A;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;'>🎯 Target Classes</div>
+    <div style='font-size:0.85rem;color:#8A8A8A;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;' title='Number of unique values in the target column'>🎯 Target Classes</div>
     <div id='cnt1' style='font-size:2.2rem;font-weight:800;background:linear-gradient(135deg,#FE2C55,#25F4EE);-webkit-background-clip:text;-webkit-text-fill-color:transparent;'>0</div>
   </div>
   <div class='metric-card' style='background:#1A1A2E;border:1px solid #2A2A3E;border-radius:16px;padding:20px;text-align:center;'>
-    <div style='font-size:0.85rem;color:#8A8A8A;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;'>❓ Missing %</div>
+    <div style='font-size:0.85rem;color:#8A8A8A;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;' title='Percentage of cells with null/NaN before cleaning'>❓ Missing %</div>
     <div id='cnt2' style='font-size:2.2rem;font-weight:800;background:linear-gradient(135deg,#FE2C55,#25F4EE);-webkit-background-clip:text;-webkit-text-fill-color:transparent;'>0%</div>
   </div>
   <div class='metric-card' style='background:#1A1A2E;border:1px solid #2A2A3E;border-radius:16px;padding:20px;text-align:center;'>
-    <div style='font-size:0.85rem;color:#8A8A8A;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;'>⚖️ Class Balance</div>
+    <div style='font-size:0.85rem;color:#8A8A8A;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;' title='Percentage of the majority class — values near 50% are ideal'>⚖️ Class Balance</div>
     <div id='cnt3' style='font-size:2.2rem;font-weight:800;background:linear-gradient(135deg,#FE2C55,#25F4EE);-webkit-background-clip:text;-webkit-text-fill-color:transparent;'>{'0%' if balance_is_num else '—'}</div>
   </div>
 </div>
@@ -544,6 +672,7 @@ animateCount('cnt2', {missing_pct}, 1, '%');
             st.dataframe(dtype_df, use_container_width=True)
 
         # ── Missing values chart ──────────────────────────────────────────────
+        st.markdown('<div style="height:1px;background:linear-gradient(90deg,transparent,#2A2A3E,transparent);margin:2rem 0;"></div>', unsafe_allow_html=True)
         st.subheader("Missing Values")
         missing = df.isna().sum()
         missing = missing[missing > 0]
@@ -564,6 +693,7 @@ animateCount('cnt2', {missing_pct}, 1, '%');
 
         # ── Class balance ─────────────────────────────────────────────────────
         if target_col and target_col in df.columns:
+            st.markdown('<div style="height:1px;background:linear-gradient(90deg,transparent,#2A2A3E,transparent);margin:2rem 0;"></div>', unsafe_allow_html=True)
             st.subheader("Class Balance")
             vc = df[target_col].astype(str).value_counts()
             fig_pie = px.pie(
@@ -583,12 +713,14 @@ animateCount('cnt2', {missing_pct}, 1, '%');
                 )
 
         # ── Descriptive stats ─────────────────────────────────────────────────
+        st.markdown('<div style="height:1px;background:linear-gradient(90deg,transparent,#2A2A3E,transparent);margin:2rem 0;"></div>', unsafe_allow_html=True)
         st.subheader("Descriptive Statistics")
         st.dataframe(df.describe(include="all").T, use_container_width=True)
 
         # ── Correlation heatmap ───────────────────────────────────────────────
         num_df = df.select_dtypes(include="number")
         if num_df.shape[1] >= 2:
+            st.markdown('<div style="height:1px;background:linear-gradient(90deg,transparent,#2A2A3E,transparent);margin:2rem 0;"></div>', unsafe_allow_html=True)
             st.subheader("Correlation Heatmap")
             corr = num_df.corr()
             fig_corr = px.imshow(
@@ -924,6 +1056,7 @@ animateCount('cnt2', {missing_pct}, 1, '%');
             st.markdown('<div class="neon-divider"></div>', unsafe_allow_html=True)
 
             # ── Test confusion matrix ─────────────────────────────────────────
+            st.markdown('<div style="height:1px;background:linear-gradient(90deg,transparent,#2A2A3E,transparent);margin:2rem 0;"></div>', unsafe_allow_html=True)
             st.subheader(f"🏆 {champion_name} — Test Set Confusion Matrix")
             cm_test = test_metrics["confusion_matrix"]
             fig_test_cm = go.Figure(
@@ -962,6 +1095,7 @@ animateCount('cnt2', {missing_pct}, 1, '%');
                 st.code(test_metrics["classification_report"], language="text")
 
             # ── Feature importance (horizontal bar) ───────────────────────────
+            st.markdown('<div style="height:1px;background:linear-gradient(90deg,transparent,#2A2A3E,transparent);margin:2rem 0;"></div>', unsafe_allow_html=True)
             st.subheader("Feature Importance — Top 15")
             try:
                 importances = champion_model.feature_importances_
@@ -986,6 +1120,7 @@ animateCount('cnt2', {missing_pct}, 1, '%');
                 st.warning("Feature importances not available for this model.")
 
             # ── Radar chart: RF vs XGB ────────────────────────────────────────
+            st.markdown('<div style="height:1px;background:linear-gradient(90deg,transparent,#2A2A3E,transparent);margin:2rem 0;"></div>', unsafe_allow_html=True)
             st.subheader("Model Comparison — Radar Chart")
             if cv_scores is not None:
                 rf_s  = cv_scores["Random Forest"]
