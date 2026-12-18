@@ -5,6 +5,7 @@ run the full PACE pipeline (EDA → Feature Engineering → Training → Evaluat
 """
 
 import io
+import hashlib
 import pickle
 
 import numpy as np
@@ -16,6 +17,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 import model_pipeline as mp
+import executive_report as er
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Page config
@@ -496,8 +498,22 @@ for key in [
     "val_results", "cv_scores",
     "test_metrics",
     "feature_cols",
+    "demo_mode",
+    "training_config",
+    "data_signature",
 ]:
     if key not in st.session_state:
+        st.session_state[key] = None
+
+
+def _reset_training_results() -> None:
+    for key in (
+        "df_clean", "df_eng", "X_train", "X_val", "X_test",
+        "y_train", "y_val", "y_test", "rf_cv", "xgb_cv",
+        "rf_model", "xgb_model", "champion_name", "champion_model",
+        "val_results", "cv_scores", "test_metrics", "feature_cols",
+        "training_config",
+    ):
         st.session_state[key] = None
 
 
@@ -507,6 +523,63 @@ for key in [
 @st.cache_data(show_spinner=False)
 def _load_csv(raw_bytes: bytes) -> pd.DataFrame:
     return pd.read_csv(io.BytesIO(raw_bytes))
+
+
+@st.cache_data(show_spinner=False)
+def _make_demo_dataset(rows: int = 700, seed: int = 42) -> pd.DataFrame:
+    """Create a repeatable TikTok-style dataset for safe UI demonstrations."""
+    rng = np.random.default_rng(seed)
+    is_claim = rng.random(rows) < 0.5
+    labels = np.where(is_claim, "claim", "opinion")
+
+    views = np.where(
+        is_claim,
+        rng.lognormal(mean=11.15, sigma=0.62, size=rows),
+        rng.lognormal(mean=9.75, sigma=0.72, size=rows),
+    ).astype(int)
+    like_rate = rng.uniform(0.035, 0.16, size=rows)
+    share_rate = rng.uniform(0.008, 0.065, size=rows)
+    comment_rate = rng.uniform(0.002, 0.028, size=rows)
+    duration = np.clip(
+        rng.normal(np.where(is_claim, 27, 34), 9, size=rows), 5, 90
+    ).astype(int)
+    verified = np.where(
+        rng.random(rows) < np.where(is_claim, 0.38, 0.24), "verified", "not verified"
+    )
+    ban_status = rng.choice(
+        ["active", "under review", "banned"], size=rows, p=[0.69, 0.22, 0.09]
+    )
+
+    claim_text = [
+        "Research confirms this result with evidence",
+        "Studies show a measurable effect in the data",
+        "New findings support this scientific claim",
+    ]
+    opinion_text = [
+        "In my opinion this trend is interesting",
+        "Personally I feel this content is useful",
+        "I think this is a matter of perspective",
+    ]
+    transcripts = [
+        rng.choice(claim_text if claim else opinion_text)
+        + " "
+        + "short video analysis " * int(rng.integers(0, 4))
+        for claim in is_claim
+    ]
+
+    data = pd.DataFrame({
+        "claim_status": labels,
+        "video_id": [f"demo-{index:06d}" for index in range(rows)],
+        "video_duration_sec": duration,
+        "video_view_count": views,
+        "video_like_count": (views * like_rate).astype(int),
+        "video_share_count": (views * share_rate).astype(int),
+        "video_comment_count": (views * comment_rate).astype(int),
+        "verified_status": verified,
+        "author_ban_status": ban_status,
+        "video_transcription_text": transcripts,
+    })
+    return data
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -560,17 +633,34 @@ with st.sidebar:
     st.markdown("**Datos**")
     uploaded = st.file_uploader("Upload CSV file", type=["csv"], label_visibility="collapsed")
 
-    if uploaded is not None:
-        raw_bytes = uploaded.read()
-        df_raw = _load_csv(raw_bytes)
-        st.session_state["df_raw"] = df_raw
+    if st.button("Cargar demo ficticia", use_container_width=True, disabled=uploaded is not None):
+        demo_signature = "demo-tiktok-700-v1"
+        if st.session_state.get("data_signature") != demo_signature:
+            _reset_training_results()
+        st.session_state["df_raw"] = _make_demo_dataset()
+        st.session_state["demo_mode"] = True
+        st.session_state["data_signature"] = demo_signature
+        st.rerun()
 
-        # Status badge — ready
+    if uploaded is not None or st.session_state["df_raw"] is not None:
+        if uploaded is not None:
+            raw_bytes = uploaded.getvalue()
+            file_signature = hashlib.sha256(raw_bytes).hexdigest()
+            if st.session_state.get("data_signature") != file_signature:
+                _reset_training_results()
+            st.session_state["data_signature"] = file_signature
+            st.session_state["demo_mode"] = False
+            df_raw = _load_csv(raw_bytes)
+            st.session_state["df_raw"] = df_raw
+        else:
+            df_raw = st.session_state["df_raw"]
+
+        data_source_label = "Demo ficticia" if st.session_state.get("demo_mode") else "Datos cargados"
         st.markdown(
             f"""<div style="background:#1A1A2E; border:1px solid #2A2A3E; border-radius:10px;
                             padding:8px 12px; margin:8px 0; font-size:0.82rem;">
                     <span class="status-dot-active" style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#00C851;"></span>
-                    <strong style="color:#FFFFFF;"> Datos cargados</strong>
+                    <strong style="color:#FFFFFF;"> {data_source_label}</strong>
                     <span style="color:#8A8A8A;"> — {df_raw.shape[0]:,} filas × {df_raw.shape[1]} columnas</span>
                 </div>""",
             unsafe_allow_html=True,
@@ -653,14 +743,19 @@ if st.session_state["df_raw"] is None:
         """
         <section class="empty-state">
           <h2>Comienza con tus datos</h2>
-          <p>Sube un archivo CSV desde el panel lateral para explorar el contenido y ejecutar el análisis.</p>
-          <p class="requirements">Formato CSV · al menos 50 filas · una columna objetivo con dos clases</p>
+          <p>Sube un CSV o carga la demo ficticia desde el panel lateral para recorrer el análisis.</p>
+          <p class="requirements">Los datos reales requieren al menos 50 filas y una columna objetivo con dos clases.</p>
         </section>
         """,
         unsafe_allow_html=True,
     )
 else:
     # ── TABS ──────────────────────────────────────────────────────────────────
+    if st.session_state.get("demo_mode"):
+        st.info(
+            "Modo demostración: estos datos son sintéticos y solo sirven para recorrer el análisis. "
+            "No representan resultados reales de TikTok."
+        )
     tab_eda, tab_feat, tab_train, tab_eval, tab_export, tab_predict = st.tabs(
         ["Explorar", "Preparar", "Entrenar", "Evaluación", "Exportar", "Predecir"]
     )
@@ -997,30 +1092,91 @@ animateCount('cnt2', {missing_pct}, 1, '%');
     # TAB 3 — Model Training
     # ─────────────────────────────────────────────────────────────────────────
     with tab_train:
-        st.subheader("🤖 Model Training — GridSearchCV")
+        st.subheader("Entrenamiento de modelos")
         st.markdown(
-            "Trains **Random Forest** and **XGBoost** using 5-fold cross-validation "
-            "with Recall as the primary scoring metric."
+            "Compara **Random Forest** y **XGBoost** con validación cruzada. "
+            "El recall es la métrica principal y F1 se usa como desempate."
+        )
+
+        with st.expander("Panel de hiperparámetros", expanded=True):
+            rf_panel, xgb_panel = st.columns(2)
+            with rf_panel:
+                with st.container(border=True):
+                    st.markdown("#### Random Forest")
+                    rf_estimators = st.multiselect(
+                        "Cantidad de árboles", [50, 100, 200], default=[100, 200], key="rf_grid_estimators"
+                    )
+                    rf_depths_ui = st.multiselect(
+                        "Profundidad", ["Sin límite", 5, 10], default=["Sin límite", 5, 10], key="rf_grid_depths"
+                    )
+                    rf_leaf_sizes = st.multiselect(
+                        "Muestras mínimas por hoja", [1, 2, 4], default=[1, 2], key="rf_grid_leaf"
+                    )
+            with xgb_panel:
+                with st.container(border=True):
+                    st.markdown("#### XGBoost")
+                    xgb_estimators = st.multiselect(
+                        "Cantidad de árboles", [50, 100, 200], default=[100, 200], key="xgb_grid_estimators"
+                    )
+                    xgb_depths = st.multiselect(
+                        "Profundidad máxima", [3, 5, 7], default=[3, 5], key="xgb_grid_depths"
+                    )
+                    xgb_rates = st.multiselect(
+                        "Learning rate", [0.05, 0.1, 0.3], default=[0.1, 0.3], key="xgb_grid_rates"
+                    )
+            cv_folds = st.select_slider(
+                "Pliegues de validación cruzada", options=[3, 5], value=5, key="cv_fold_count"
+            )
+
+        rf_grid = {
+            "n_estimators": rf_estimators,
+            "max_depth": [None if depth == "Sin límite" else depth for depth in rf_depths_ui],
+            "min_samples_leaf": rf_leaf_sizes,
+        }
+        xgb_grid = {
+            "n_estimators": xgb_estimators,
+            "max_depth": xgb_depths,
+            "learning_rate": xgb_rates,
+        }
+        grid_valid = all((rf_estimators, rf_depths_ui, rf_leaf_sizes, xgb_estimators, xgb_depths, xgb_rates))
+        rf_combinations = len(rf_estimators) * len(rf_depths_ui) * len(rf_leaf_sizes)
+        xgb_combinations = len(xgb_estimators) * len(xgb_depths) * len(xgb_rates)
+        st.caption(
+            f"Búsquedas: {rf_combinations} combinaciones RF + {xgb_combinations} XGBoost, "
+            f"con {cv_folds} pliegues ({(rf_combinations + xgb_combinations) * cv_folds} ajustes CV estimados)."
         )
 
         df = st.session_state["df_raw"]
         ready = True
 
         if target_col not in df.columns:
-            st.error(f"Target column `{target_col}` not found.")
+            st.error(f"No se encontró la columna objetivo `{target_col}`.")
             ready = False
         elif df[target_col].dropna().nunique() != 2:
-            st.error("Target column must have exactly 2 unique non-null values.")
+            st.error("La columna objetivo debe tener exactamente dos clases no vacías.")
             ready = False
         elif len(df) < 50:
-            st.error("Dataset must have at least 50 rows.")
+            st.error("El dataset debe tener al menos 50 filas.")
+            ready = False
+        elif df[target_col].value_counts().min() < cv_folds:
+            st.error(
+                f"La clase objetivo más pequeña tiene menos de {cv_folds} filas. "
+                "Elige menos pliegues o carga más datos etiquetados."
+            )
             ready = False
 
         if ready:
-            run_btn = st.button("🚀 Run Training Pipeline", type="primary")
+            if not grid_valid:
+                st.warning("Selecciona al menos un valor para cada hiperparámetro.")
+            run_btn = st.button("Ejecutar entrenamiento", type="primary", disabled=not grid_valid)
 
             if run_btn:
                 try:
+                    st.session_state["training_config"] = {
+                        "cv": cv_folds,
+                        "random_forest": rf_grid,
+                        "xgboost": xgb_grid,
+                    }
                     components.html("""
 <div style='display:flex;flex-direction:column;align-items:center;padding:1rem 2rem;'>
   <svg width='48' height='48' viewBox='0 0 24 24' style='animation:spin 1s linear infinite;'>
@@ -1077,7 +1233,10 @@ animateCount('cnt2', {missing_pct}, 1, '%');
 </div>
 """, height=130)
                     with st.spinner("🌲 Training Random Forest (GridSearchCV, 5-fold)…"):
-                        rf_cv = mp.train_rf(X_train, y_train)
+                        model_n_jobs = 1 if st.session_state.get("demo_mode") else -1
+                        rf_cv = mp.train_rf(
+                            X_train, y_train, param_grid=rf_grid, cv=cv_folds, n_jobs=model_n_jobs
+                        )
                         st.session_state["rf_cv"] = rf_cv
                         st.session_state["rf_model"] = rf_cv.best_estimator_
 
@@ -1094,7 +1253,9 @@ animateCount('cnt2', {missing_pct}, 1, '%');
 </div>
 """, height=130)
                     with st.spinner("⚡ Training XGBoost (GridSearchCV, 5-fold)…"):
-                        xgb_cv = mp.train_xgb(X_train, y_train)
+                        xgb_cv = mp.train_xgb(
+                            X_train, y_train, param_grid=xgb_grid, cv=cv_folds, n_jobs=model_n_jobs
+                        )
                         st.session_state["xgb_cv"] = xgb_cv
                         st.session_state["xgb_model"] = xgb_cv.best_estimator_
 
@@ -1146,7 +1307,7 @@ animateCount('cnt2', {missing_pct}, 1, '%');
             # ── Show results if already trained ──────────────────────────────
             if st.session_state["rf_cv"] is not None:
                 st.markdown('<div class="neon-divider"></div>', unsafe_allow_html=True)
-                st.subheader("Best Parameters & CV Scores")
+                st.subheader("Mejores hiperparámetros y métricas de validación")
                 cv_scores = st.session_state["cv_scores"]
                 champion_name = st.session_state["champion_name"]
 
@@ -1155,13 +1316,13 @@ animateCount('cnt2', {missing_pct}, 1, '%');
                     rows = []
                     for model_name in ["Random Forest", "XGBoost"]:
                         s = cv_scores[model_name]
-                        trophy = "🏆 " if model_name == champion_name else ""
+                        model_label = f"{model_name} (campeón)" if model_name == champion_name else model_name
                         rows.append({
-                            "Model": f"{trophy}{model_name}",
-                            "CV Recall": f"{s['cv_recall']:.4f}",
-                            "CV F1": f"{s['cv_f1']:.4f}",
-                            "CV Precision": f"{s['cv_precision']:.4f}",
-                            "CV Accuracy": f"{s['cv_accuracy']:.4f}",
+                            "Modelo": model_label,
+                            "Recall CV": f"{s['cv_recall']:.4f}",
+                            "F1 CV": f"{s['cv_f1']:.4f}",
+                            "Precisión CV": f"{s['cv_precision']:.4f}",
+                            "Exactitud CV": f"{s['cv_accuracy']:.4f}",
                         })
                     cmp_df = pd.DataFrame(rows)
                     st.dataframe(cmp_df, use_container_width=True, hide_index=True)
@@ -1170,7 +1331,7 @@ animateCount('cnt2', {missing_pct}, 1, '%');
                         s = cv_scores[model_name]
                         is_champ = model_name == champion_name
                         with st.expander(
-                            f"{'🏆 ' if is_champ else ''}Best Params — {model_name}",
+                            f"{'Parámetros del campeón' if is_champ else 'Parámetros'} — {model_name}",
                             expanded=is_champ,
                         ):
                             st.json(s["best_params"])
@@ -1311,9 +1472,9 @@ animateCount('cnt2', {missing_pct}, 1, '%');
                 categories = ["Recall", "Precision", "F1", "Accuracy"]
 
                 fig_radar = go.Figure()
-                for model_name, s, color in [
-                    ("Random Forest", rf_s, "#FE2C55"),
-                    ("XGBoost",       xgb_s, "#25F4EE"),
+                for model_name, s, color, fill_color in [
+                    ("Random Forest", rf_s, "#FE2C55", "rgba(254,44,85,0.15)"),
+                    ("XGBoost", xgb_s, "#25F4EE", "rgba(37,244,238,0.15)"),
                 ]:
                     vals = [
                         s["cv_recall"], s["cv_precision"],
@@ -1328,12 +1489,9 @@ animateCount('cnt2', {missing_pct}, 1, '%');
                             fill="toself",
                             name=model_name,
                             line=dict(color=color, width=2),
-                            fillcolor=color.replace("#", "rgba(").rstrip(")") + ",0.15)",
+                            fillcolor=fill_color,
                         )
                     )
-                # Override fill with named colours since hex->rgba string building is fragile
-                fig_radar.data[0].fillcolor = "rgba(254,44,85,0.15)"
-                fig_radar.data[1].fillcolor = "rgba(37,244,238,0.15)"
 
                 fig_radar.update_layout(
                     polar=dict(
@@ -1519,6 +1677,52 @@ animateCount('cnt2', {missing_pct}, 1, '%');
             y_test         = st.session_state["y_test"]
 
             st.subheader(f"💾 Export — Champion: {champion_name}")
+
+            source_df = st.session_state["df_raw"]
+            class_values = sorted(source_df[target_col].dropna().astype(str).unique().tolist())
+            training_config = st.session_state.get("training_config") or {}
+            feature_importance_rows = []
+            if hasattr(champion_model, "feature_importances_"):
+                feature_names = st.session_state.get("feature_cols") or []
+                importances = np.asarray(champion_model.feature_importances_)
+                feature_importance_rows = sorted(
+                    zip(feature_names, importances.tolist()),
+                    key=lambda item: item[1],
+                    reverse=True,
+                )[:8]
+
+            executive_html = er.build_executive_report_html({
+                "generated_at": pd.Timestamp.now(tz="America/Santiago").strftime("%d-%m-%Y %H:%M"),
+                "demo_mode": st.session_state.get("demo_mode", False),
+                "rows": len(source_df),
+                "target": target_col,
+                "classes": class_values,
+                "feature_count": len(st.session_state.get("feature_cols") or []),
+                "cv_folds": training_config.get("cv", "N/D"),
+                "train_rows": len(st.session_state["X_train"]),
+                "validation_rows": len(st.session_state["X_val"]),
+                "test_rows": len(X_test),
+                "champion_name": champion_name,
+                "test_metrics": test_metrics,
+                "cv_scores": st.session_state.get("cv_scores") or {},
+                "top_features": feature_importance_rows,
+            })
+            with st.container(border=True):
+                report_col, report_download_col = st.columns([3, 1])
+                with report_col:
+                    st.markdown("### Informe ejecutivo")
+                    st.caption(
+                        "Resumen de rendimiento, comparación de modelos, hiperparámetros y variables principales. "
+                        "El archivo es autónomo y permite imprimirlo o guardarlo como PDF."
+                    )
+                with report_download_col:
+                    st.download_button(
+                        "Descargar informe",
+                        data=executive_html.encode("utf-8"),
+                        file_name="informe_ejecutivo_tiktok_analytics.html",
+                        mime="text/html",
+                        use_container_width=True,
+                    )
 
             col1, col2, col3 = st.columns(3)
 
