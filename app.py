@@ -414,40 +414,33 @@ st.markdown(
         background: rgba(255,255,255,.075); border: 1px solid rgba(255,255,255,.1);
         box-shadow: inset 0 1px rgba(255,255,255,.08);
     }
-    .hero-art { position: relative; min-height: 245px; perspective: 900px; }
+    .hero-art { position: relative; min-height: 245px; display: grid; place-items: center; perspective: 900px; }
     .hero-orbit {
-        position: absolute; width: 255px; height: 116px; left: 50%; top: 53%;
-        border: 1px solid rgba(123,240,255,.45); border-radius: 50%;
+        position: absolute; width: 285px; height: 142px; left: 50%; top: 53%;
+        border: 1px solid rgba(123,240,255,.42); border-radius: 50%;
         transform: translate(-50%,-50%) rotate(-27deg) rotateX(62deg);
         box-shadow: 0 0 26px rgba(37,244,238,.1), inset 0 0 18px rgba(37,244,238,.08);
     }
     .hero-orbit.orbit-two {
-        width: 220px; height: 100px; border-color: rgba(255,111,160,.48);
+        width: 250px; height: 124px; border-color: rgba(255,111,160,.42);
         transform: translate(-50%,-50%) rotate(42deg) rotateX(65deg);
     }
-    .hero-prism {
-        --cube: 132px;
-        position: absolute; width: var(--cube); height: var(--cube);
-        left: 50%; top: 49%; transform: translate(-50%,-50%) rotateX(-22deg) rotateY(-34deg);
-        transform-style: preserve-3d; filter: drop-shadow(0 25px 26px rgba(0,0,0,.42));
-        animation: prismFloat 5s ease-in-out infinite;
+    .tiktok-emblem {
+        position: relative; z-index: 2; display: grid; place-items: center;
+        width: 178px; height: 178px; border-radius: 42px;
+        background: linear-gradient(145deg, rgba(38,45,64,.96), rgba(14,20,33,.98));
+        border: 1px solid rgba(255,255,255,.22);
+        box-shadow: 0 26px 48px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.22),
+                    inset 0 -12px 24px rgba(0,0,0,.18);
+        transform: perspective(500px) rotateY(-12deg) rotateX(8deg);
+        animation: emblemFloat 5s ease-in-out infinite;
     }
-    .prism-face { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
-    .prism-front {
-        clip-path: polygon(0 25%, 50% 50%, 50% 100%, 0 75%);
-        background: linear-gradient(145deg, #FF7599, #E42E70 76%);
-        filter: drop-shadow(0 0 18px rgba(254,44,85,.38));
+    .tiktok-emblem::before {
+        content: ""; position: absolute; inset: 9px; border-radius: 35px;
+        background: radial-gradient(circle at 25% 20%, rgba(255,255,255,.13), transparent 45%);
+        border: 1px solid rgba(255,255,255,.07);
     }
-    .prism-side {
-        clip-path: polygon(50% 50%, 100% 25%, 100% 75%, 50% 100%);
-        background: linear-gradient(145deg, #39EBDC, #168DAD 82%);
-    }
-    .prism-top {
-        clip-path: polygon(50% 0, 100% 25%, 50% 50%, 0 25%);
-        background: linear-gradient(120deg, #FFE17D, #FF9D65 78%);
-    }
-    .prism-symbol { position: absolute; left: 12%; top: 40%; width: 34%; height: 25%; z-index: 2; transform: translateZ(3px); }
-    .prism-symbol svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 3px rgba(70,10,40,.35)); }
+    .tiktok-emblem svg { position: relative; z-index: 1; width: 112px; height: 112px; overflow: visible; filter: drop-shadow(0 9px 12px rgba(0,0,0,.32)); }
     .hero-float-card {
         position: absolute; z-index: 3; padding: 10px 13px; border-radius: 15px;
         color: #F6F7FF; font-size: .73rem; font-weight: 800;
@@ -488,11 +481,12 @@ st.markdown(
     .workflow-icon.icon-results { background: linear-gradient(145deg,#53ECDD,#1797AD); }
     .workflow-label { color: #F3F5FC; font-size: .84rem; font-weight: 800; }
     .workflow-caption { color: #98A5BA; font-size: .69rem; margin-top: 3px; }
-    @keyframes prismFloat { 0%,100% { margin-top: 0; } 50% { margin-top: -10px; } }
+    @keyframes emblemFloat { 0%,100% { margin-top: 0; } 50% { margin-top: -8px; } }
     @media (max-width: 780px) {
         .brand-hero { grid-template-columns: 1fr; padding: 25px; }
         .hero-art { min-height: 205px; }
-        .hero-prism { --cube: 112px; }
+        .tiktok-emblem { width: 150px; height: 150px; }
+        .tiktok-emblem svg { width: 94px; height: 94px; }
         .hero-orbit { width: 220px; }
         .workflow-rail { grid-template-columns: repeat(2,minmax(0,1fr)); }
     }
@@ -508,7 +502,7 @@ st.markdown(
 )
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Product hero: vivid brand moment with a lightweight, layered 3D prism.
+# Product hero: vivid TikTok identity with a lightweight raised logo treatment.
 st.markdown(
     """
     <section class="brand-hero" aria-label="TikTok Analytics Platform, panel de análisis">
@@ -525,16 +519,13 @@ st.markdown(
           <span class="hero-chip">↗ Insights interactivos</span>
         </div>
       </div>
-      <div class="hero-art" role="img" aria-label="Ilustración tridimensional de un cubo de datos en colores vivos">
+      <div class="hero-art" role="img" aria-label="Logo tridimensional de TikTok sobre un fondo de órbitas luminosas">
         <div class="hero-orbit"></div><div class="hero-orbit orbit-two"></div>
         <div class="hero-spark spark-a"></div><div class="hero-spark spark-b"></div>
-        <div class="hero-prism">
-          <div class="prism-face prism-front"></div>
-          <div class="prism-face prism-side"></div>
-          <div class="prism-face prism-top"></div>
-          <div class="prism-symbol"><svg viewBox="0 0 48 32" fill="none" aria-hidden="true">
-            <path d="M3 27L15 18L23 22L40 5" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M31 5H40V14" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <div class="tiktok-emblem"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M27.8 4v25.1a8.2 8.2 0 1 1-7.3-8.1v7a2.9 2.9 0 1 0 2.6 2.9V4h4.7Zm0 0c.6 5.2 3.8 8.1 9.2 8.5v6.1c-3.6-.1-6.7-1.2-9.2-3.1" transform="translate(-1 1)" stroke="#25F4EE" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M27.8 4v25.1a8.2 8.2 0 1 1-7.3-8.1v7a2.9 2.9 0 1 0 2.6 2.9V4h4.7Zm0 0c.6 5.2 3.8 8.1 9.2 8.5v6.1c-3.6-.1-6.7-1.2-9.2-3.1" transform="translate(1 -1)" stroke="#FE2C55" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M27.8 4v25.1a8.2 8.2 0 1 1-7.3-8.1v7a2.9 2.9 0 1 0 2.6 2.9V4h4.7Zm0 0c.6 5.2 3.8 8.1 9.2 8.5v6.1c-3.6-.1-6.7-1.2-9.2-3.1" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg></div>
         </div>
         <div class="hero-float-card card-top">✦ DATA IN MOTION</div>
