@@ -163,3 +163,11 @@ Documentación oficial consultada el 18 de diciembre de 2026. La disponibilidad 
 - [`st.fragment`: ejecución parcial de la aplicación](https://docs.streamlit.io/develop/api-reference/execution-flow/st.fragment)
 - [Guía para elegir y usar gráficos en Streamlit](https://docs.streamlit.io/develop/concepts/design/charts)
 - [WCAG 2.2, W3C](https://www.w3.org/TR/WCAG22/)
+
+## 13. Gamificación basada en resultados
+
+La aplicación añade un panel compacto de misiones desplegable para dar contexto al avance sin llenar la portada de iconos. Se obtienen puntos e insignias por cargar datos, revisar calidad y distribución, entrenar, comparar dos ejecuciones, alcanzar una meta personal de métrica y descargar el informe ejecutivo. La racha representa hitos consecutivos del flujo PACE dentro de la sesión.
+
+El usuario elige Recall, F1, Precisión o Exactitud y fija una meta entre 0,50 y 1,00. El avance se calcula con la métrica del conjunto de prueba. Se guardan hasta cinco ejecuciones exitosas en memoria de sesión para comparar sus cuatro métricas y mostrar si cambió la configuración; los datos de entrenamiento y la configuración no se envían a servicios externos.
+
+En Explorar aparece un índice heurístico de calidad, con su desglose por celdas vacías, filas duplicadas y equilibrio entre dos clases, además de recomendaciones. Es una señal orientativa para revisar el conjunto, no un juicio sobre la calidad del modelo ni una garantía de que los datos sean representativos. Los puntos, insignias, ejecuciones y la marca de descarga son temporales y se reinician al cambiar el dataset.
