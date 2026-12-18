@@ -32,9 +32,14 @@ The included sample dataset replicates the **TikTok Claim Classification** use-c
 - 🧪 **Fictional demo data** — load a clearly labeled, reproducible TikTok-style dataset in the app
 - 🤖 **Tunable model search** — configure Random Forest and XGBoost hyperparameter grids and CV folds
 - 📈 **Side-by-side evaluation** — confusion matrices, champion highlighting, test-set metrics
+- 🎯 **Session missions** — points, earned badges, sequential PACE milestones and a personal metric goal
+- 🧭 **Data quality signal** — explainable heuristic for missing values, duplicate rows and binary class balance
+- 🔬 **Experiment comparison** — compare the latest two model runs and see whether their configurations changed
 - 🏆 **Feature importance** — top-15 features bar chart
 - 💾 **Executive export** — download a self-contained HTML report, plus model (`.pkl`), predictions (`.csv`), and classification report (`.txt`)
 - ⚡ **State management** — `st.session_state` + `st.cache_data` prevent redundant recomputation
+
+Gamification is private to the current browser session and reflects actions completed in the app. The data quality index is an orientation heuristic, not a model-quality score. A report mission is completed when the download control is used.
 
 ---
 
