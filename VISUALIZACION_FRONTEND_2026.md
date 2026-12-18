@@ -144,7 +144,13 @@ Evitar gráficos 3D y efectos decorativos que no ayuden a responder una pregunta
 - Los estados de carga y error dicen qué está ocurriendo y qué puede hacer el usuario.
 - Los estilos compartidos mantienen el mismo color, espaciado y tipografía en todas las etapas.
 
-## 11. Documentación de referencia
+## 11. Dirección visual aplicada
+
+La portada del dashboard adopta una composición más expresiva: titular de alto impacto, acentos coral, ámbar, violeta y turquesa, una ilustración isométrica de un prisma de datos y tarjetas 3D para las etapas de explorar, preparar, entrenar y descubrir. Las piezas se dibujan con SVG y CSS local, sin servicios externos, imágenes remotas ni dependencias adicionales.
+
+La ilustración funciona como identidad visual del producto; los gráficos analíticos siguen reservados para comunicar datos y resultados. La perspectiva, los reflejos y las sombras dan volumen a los iconos, con una animación suave que se desactiva cuando el sistema solicita movimiento reducido.
+
+## 12. Documentación de referencia
 
 Documentación oficial consultada el 18 de diciembre de 2026. La disponibilidad exacta depende de la versión instalada en el proyecto.
 
