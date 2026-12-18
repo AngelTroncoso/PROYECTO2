@@ -150,6 +150,8 @@ La portada del dashboard usa el emblema de TikTok como marca principal, con un t
 
 El logo de TikTok conecta la portada con la plataforma; los gráficos analíticos siguen reservados para comunicar datos y resultados. Un relieve sutil da volumen al emblema y la animación se desactiva cuando el sistema solicita movimiento reducido.
 
+La demo ficticia se genera en memoria con una semilla fija, queda marcada en la interfaz y nunca se confunde con datos reales. Los controles de Random Forest, XGBoost y pliegues de validación cambian la búsqueda ejecutada. La exportación incluye un informe ejecutivo HTML independiente con métricas de prueba, comparación de modelos, configuración, variables influyentes y una advertencia de datos sintéticos cuando corresponde. El informe se puede imprimir o guardar como PDF desde el navegador.
+
 ## 12. Documentación de referencia
 
 Documentación oficial consultada el 18 de diciembre de 2026. La disponibilidad exacta depende de la versión instalada en el proyecto.
