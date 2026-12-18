@@ -18,6 +18,7 @@ import streamlit.components.v1 as components
 
 import model_pipeline as mp
 import executive_report as er
+import gamification as gm
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Page config
@@ -501,9 +502,25 @@ for key in [
     "demo_mode",
     "training_config",
     "data_signature",
+    "gamification_eda_reviewed",
+    "report_downloaded",
+    "training_runs",
+    "game_goal_metric",
+    "game_goal_target",
 ]:
     if key not in st.session_state:
         st.session_state[key] = None
+
+if st.session_state["gamification_eda_reviewed"] is None:
+    st.session_state["gamification_eda_reviewed"] = False
+if st.session_state["report_downloaded"] is None:
+    st.session_state["report_downloaded"] = False
+if st.session_state["training_runs"] is None:
+    st.session_state["training_runs"] = []
+if st.session_state["game_goal_metric"] is None:
+    st.session_state["game_goal_metric"] = "recall"
+if st.session_state["game_goal_target"] is None:
+    st.session_state["game_goal_target"] = 0.80
 
 
 def _reset_training_results() -> None:
@@ -515,6 +532,13 @@ def _reset_training_results() -> None:
         "training_config",
     ):
         st.session_state[key] = None
+    st.session_state["gamification_eda_reviewed"] = False
+    st.session_state["report_downloaded"] = False
+    st.session_state["training_runs"] = []
+
+
+def _mark_report_downloaded() -> None:
+    st.session_state["report_downloaded"] = True
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -756,6 +780,130 @@ else:
             "Modo demostración: estos datos son sintéticos y solo sirven para recorrer el análisis. "
             "No representan resultados reales de TikTok."
         )
+
+    _game_metrics = st.session_state.get("test_metrics") or {}
+    _goal_metric = st.session_state["game_goal_metric"]
+    _goal_value = _game_metrics.get(_goal_metric)
+    _goal_reached = (
+        _goal_value is not None
+        and float(_goal_value) >= float(st.session_state["game_goal_target"])
+    )
+    _missions = gm.build_missions(
+        has_dataset=st.session_state["df_raw"] is not None,
+        reviewed_eda=st.session_state["gamification_eda_reviewed"],
+        has_trained=st.session_state["champion_model"] is not None,
+        compared_runs=len(st.session_state["training_runs"]) >= 2,
+        reached_goal=_goal_reached,
+        downloaded_report=st.session_state["report_downloaded"],
+    )
+    _mission_summary = gm.mission_progress(_missions)
+    with st.expander(
+        f"Misiones y progreso · {_mission_summary['points']}/100 puntos",
+        expanded=False,
+    ):
+        st.progress(
+            _mission_summary["points"] / 100,
+            text=f"Progreso de la sesión · {_mission_summary['points']} de 100 puntos",
+        )
+        _game_cols = st.columns(3)
+        _game_cols[0].metric("Puntos", f"{_mission_summary['points']}/100")
+        _game_cols[1].metric("Insignias", len(_mission_summary["badges"]))
+        _game_cols[2].metric("Racha PACE", f"{_mission_summary['streak']}/5 hitos")
+        st.caption(
+            "La racha cuenta los hitos PACE consecutivos desde el inicio del flujo. "
+            "El progreso y las insignias viven solo en esta sesión."
+        )
+
+        _mission_cols = st.columns(2)
+        for _index, _mission in enumerate(_missions):
+            _status = "Completada" if _mission["complete"] else "Pendiente"
+            _mission_cols[_index % 2].write(
+                f"**{_status}** · {_mission['title']} · {_mission['points']} pts"
+            )
+
+        if _mission_summary["badges"]:
+            st.caption("Insignias obtenidas: " + " · ".join(_mission_summary["badges"]))
+
+        st.markdown("**Meta personal de rendimiento**")
+        _goal_labels = {
+            "recall": "Recall",
+            "f1": "F1",
+            "precision": "Precisión",
+            "accuracy": "Exactitud",
+        }
+        _goal_pick, _goal_threshold = st.columns([2, 1])
+        with _goal_pick:
+            st.selectbox(
+                "Métrica objetivo",
+                options=list(_goal_labels),
+                format_func=lambda value: _goal_labels[value],
+                key="game_goal_metric",
+            )
+        with _goal_threshold:
+            st.slider(
+                "Meta (0–1)",
+                min_value=0.50,
+                max_value=1.00,
+                step=0.05,
+                key="game_goal_target",
+            )
+        if _goal_value is None:
+            st.caption("Entrena un modelo para ver tu avance hacia la meta.")
+        else:
+            _goal_fraction = min(
+                1.0, float(_goal_value) / max(0.01, float(st.session_state["game_goal_target"]))
+            )
+            st.progress(
+                _goal_fraction,
+                text=(
+                    f"{_goal_labels[_goal_metric]}: {_goal_value:.3f} / "
+                    f"{st.session_state['game_goal_target']:.2f}"
+                ),
+            )
+            if _goal_reached:
+                st.success("Meta alcanzada en el conjunto de prueba.")
+            else:
+                st.caption("La meta se evalúa con la métrica del conjunto de prueba.")
+
+        st.markdown("**Comparación de experimentos**")
+        _runs = st.session_state["training_runs"]
+        if len(_runs) < 2:
+            st.caption("Completa dos entrenamientos para comparar sus métricas y configuraciones.")
+        else:
+            _previous_run, _latest_run = _runs[-2], _runs[-1]
+            _metric_keys = ["recall", "f1", "precision", "accuracy"]
+            _run_frame = pd.DataFrame(
+                [
+                    {"Métrica": key.capitalize(), "Valor": _previous_run["metrics"][key], "Ejecución": "Anterior"}
+                    for key in _metric_keys
+                ]
+                + [
+                    {"Métrica": key.capitalize(), "Valor": _latest_run["metrics"][key], "Ejecución": "Actual"}
+                    for key in _metric_keys
+                ]
+            )
+            _run_fig = px.bar(
+                _run_frame,
+                x="Métrica",
+                y="Valor",
+                color="Ejecución",
+                barmode="group",
+                range_y=[0, 1],
+                color_discrete_map={"Anterior": "#25F4EE", "Actual": "#FE2C55"},
+            )
+            apply_plotly_layout(_run_fig)
+            _run_fig.update_layout(
+                height=300,
+                margin=dict(l=8, r=8, t=12, b=8),
+                legend=dict(orientation="h", y=1.08, x=1, xanchor="right"),
+            )
+            st.plotly_chart(_run_fig, use_container_width=True)
+            st.caption(
+                f"Ejecución anterior: {_previous_run['timestamp']} · {_previous_run['champion']}. "
+                f"Actual: {_latest_run['timestamp']} · {_latest_run['champion']}. "
+                f"¿Cambió la configuración?: {'Sí' if _previous_run['config'] != _latest_run['config'] else 'No'}."
+            )
+
     tab_eda, tab_feat, tab_train, tab_eval, tab_export, tab_predict = st.tabs(
         ["Explorar", "Preparar", "Entrenar", "Evaluación", "Exportar", "Predecir"]
     )
@@ -821,6 +969,34 @@ animateCount('cnt2', {missing_pct}, 1, '%');
 </script>
 """
         components.html(_kpi_html, height=140)
+
+        _quality = gm.assess_data_quality(df, target_col)
+        st.markdown("### Calidad del conjunto")
+        _quality_cols = st.columns(4)
+        _quality_cols[0].metric("Índice heurístico", f"{_quality['score']}/100")
+        _quality_cols[1].metric("Celdas vacías", f"{_quality['missing_rate']:.1%}")
+        _quality_cols[2].metric("Filas duplicadas", f"{_quality['duplicate_rate']:.1%}")
+        _quality_cols[3].metric(
+            "Clase minoritaria",
+            f"{_quality['minority_share']:.1%}" if _quality["is_binary"] else "N/D",
+        )
+        st.progress(_quality["score"] / 100, text="Indicador orientativo; no mide el rendimiento del modelo.")
+        with st.expander("Ver cálculo y recomendaciones", expanded=False):
+            st.caption(
+                "Parte de 100 y resta hasta 40 puntos por vacíos, 20 por duplicados y "
+                "40 por desequilibrio. El cálculo es una señal inicial, no sustituye la revisión del dataset."
+            )
+            st.write(
+                f"Descuentos: vacíos −{_quality['penalties']['missing']:.1f}, "
+                f"duplicados −{_quality['penalties']['duplicates']:.1f}, "
+                f"desequilibrio −{_quality['penalties']['imbalance']:.1f} puntos."
+            )
+            for _recommendation in _quality["recommendations"]:
+                st.write(f"• {_recommendation}")
+        st.checkbox(
+            "Ya revisé calidad, valores faltantes y distribución de clases",
+            key="gamification_eda_reviewed",
+        )
 
         st.markdown('<div class="neon-divider"></div>', unsafe_allow_html=True)
 
@@ -1176,6 +1352,12 @@ animateCount('cnt2', {missing_pct}, 1, '%');
                         "cv": cv_folds,
                         "random_forest": rf_grid,
                         "xgboost": xgb_grid,
+                        "train_pct": train_pct,
+                        "validation_pct": val_pct,
+                        "test_pct": test_pct,
+                        "seed": int(seed),
+                        "target": target_col,
+                        "text_column": text_col,
                     }
                     components.html("""
 <div style='display:flex;flex-direction:column;align-items:center;padding:1rem 2rem;'>
@@ -1293,12 +1475,26 @@ animateCount('cnt2', {missing_pct}, 1, '%');
                     with st.spinner("📊 Evaluating champion on test set…"):
                         test_metrics = mp.evaluate_on_test(champion_model, X_test, y_test)
                         st.session_state["test_metrics"] = test_metrics
+                    _run_record = {
+                        "timestamp": pd.Timestamp.now(tz="America/Santiago").strftime("%d-%m-%Y %H:%M"),
+                        "champion": champion_name,
+                        "metrics": {
+                            key: float(test_metrics[key])
+                            for key in ("recall", "f1", "precision", "accuracy")
+                        },
+                        "config": dict(st.session_state["training_config"]),
+                    }
+                    st.session_state["training_runs"] = (
+                        st.session_state["training_runs"] + [_run_record]
+                    )[-5:]
 
                     st.balloons()
                     st.success(
                         f"🏆 Champion: **{champion_name}** | "
                         f"Test Recall: **{test_metrics['recall']:.4f}**"
                     )
+                    # Refresh the mission summary and comparison panel with this run.
+                    st.rerun()
 
                 except Exception as e:
                     st.error(f"Training failed: {e}")
@@ -1722,6 +1918,7 @@ animateCount('cnt2', {missing_pct}, 1, '%');
                         file_name="informe_ejecutivo_tiktok_analytics.html",
                         mime="text/html",
                         use_container_width=True,
+                        on_click=_mark_report_downloaded,
                     )
 
             col1, col2, col3 = st.columns(3)
