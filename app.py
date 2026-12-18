@@ -357,41 +357,196 @@ st.markdown(
             transition-duration: .01ms !important;
         }
     }
+
+    /* ── Colorful product hero and hand-built 3D artwork ── */
+    .brand-hero {
+        isolation: isolate;
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1.12fr) minmax(260px, .88fr);
+        align-items: center;
+        min-height: 310px;
+        gap: 1.2rem;
+        margin: 14px 0 20px;
+        padding: clamp(24px, 4vw, 44px);
+        overflow: hidden;
+        border: 1px solid rgba(202, 213, 255, .19);
+        border-radius: 30px;
+        background:
+            radial-gradient(ellipse at 82% 8%, rgba(37,244,238,.22), transparent 29%),
+            radial-gradient(ellipse at 14% 100%, rgba(254,44,85,.24), transparent 37%),
+            linear-gradient(118deg, rgba(31,27,53,.98), rgba(15,23,39,.97) 55%, rgba(11,30,40,.98));
+        box-shadow: 0 26px 70px rgba(0,0,0,.34), inset 0 1px rgba(255,255,255,.12);
+    }
+    .brand-hero::before {
+        content: ""; position: absolute; inset: 0; z-index: -1; opacity: .25;
+        background-image: radial-gradient(rgba(255,255,255,.5) .7px, transparent .7px);
+        background-size: 19px 19px;
+        mask-image: linear-gradient(110deg, transparent 15%, black 100%);
+    }
+    .hero-copy { position: relative; z-index: 2; max-width: 620px; }
+    .hero-kicker {
+        display: inline-flex; align-items: center; gap: 9px;
+        padding: 7px 12px; border-radius: 999px;
+        border: 1px solid rgba(37,244,238,.32);
+        background: rgba(37,244,238,.08); color: #A8FFFA;
+        font-size: .72rem; font-weight: 800; letter-spacing: .16em;
+    }
+    .hero-kicker::before {
+        content: ""; width: 7px; height: 7px; border-radius: 50%;
+        background: #7CFFD8; box-shadow: 0 0 13px #7CFFD8;
+    }
+    .hero-title {
+        margin: 18px 0 11px; max-width: 620px;
+        color: #F7F8FF; font-size: clamp(2.15rem, 4.8vw, 4.1rem);
+        line-height: .99; letter-spacing: -.055em; font-weight: 900;
+    }
+    .hero-title span {
+        color: transparent !important;
+        background: linear-gradient(95deg, #FF648C 0%, #FFCB69 43%, #5CF5E9 100%);
+        -webkit-background-clip: text; background-clip: text;
+    }
+    .hero-description { max-width: 530px; color: #C1CADD !important; font-size: 1rem; line-height: 1.65; }
+    .hero-chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+    .hero-chip {
+        padding: 8px 12px; border-radius: 11px; color: #E7ECFA;
+        font-size: .78rem; font-weight: 700; letter-spacing: .015em;
+        background: rgba(255,255,255,.075); border: 1px solid rgba(255,255,255,.1);
+        box-shadow: inset 0 1px rgba(255,255,255,.08);
+    }
+    .hero-art { position: relative; min-height: 245px; perspective: 900px; }
+    .hero-orbit {
+        position: absolute; width: 255px; height: 116px; left: 50%; top: 53%;
+        border: 1px solid rgba(123,240,255,.45); border-radius: 50%;
+        transform: translate(-50%,-50%) rotate(-27deg) rotateX(62deg);
+        box-shadow: 0 0 26px rgba(37,244,238,.1), inset 0 0 18px rgba(37,244,238,.08);
+    }
+    .hero-orbit.orbit-two {
+        width: 220px; height: 100px; border-color: rgba(255,111,160,.48);
+        transform: translate(-50%,-50%) rotate(42deg) rotateX(65deg);
+    }
+    .hero-prism {
+        --cube: 132px;
+        position: absolute; width: var(--cube); height: var(--cube);
+        left: 50%; top: 49%; transform: translate(-50%,-50%) rotateX(-22deg) rotateY(-34deg);
+        transform-style: preserve-3d; filter: drop-shadow(0 25px 26px rgba(0,0,0,.42));
+        animation: prismFloat 5s ease-in-out infinite;
+    }
+    .prism-face { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+    .prism-front {
+        clip-path: polygon(0 25%, 50% 50%, 50% 100%, 0 75%);
+        background: linear-gradient(145deg, #FF7599, #E42E70 76%);
+        filter: drop-shadow(0 0 18px rgba(254,44,85,.38));
+    }
+    .prism-side {
+        clip-path: polygon(50% 50%, 100% 25%, 100% 75%, 50% 100%);
+        background: linear-gradient(145deg, #39EBDC, #168DAD 82%);
+    }
+    .prism-top {
+        clip-path: polygon(50% 0, 100% 25%, 50% 50%, 0 25%);
+        background: linear-gradient(120deg, #FFE17D, #FF9D65 78%);
+    }
+    .prism-symbol { position: absolute; left: 12%; top: 40%; width: 34%; height: 25%; z-index: 2; transform: translateZ(3px); }
+    .prism-symbol svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 3px rgba(70,10,40,.35)); }
+    .hero-float-card {
+        position: absolute; z-index: 3; padding: 10px 13px; border-radius: 15px;
+        color: #F6F7FF; font-size: .73rem; font-weight: 800;
+        background: linear-gradient(145deg, rgba(43,51,73,.92), rgba(20,27,42,.86));
+        border: 1px solid rgba(255,255,255,.2);
+        box-shadow: 0 14px 28px rgba(0,0,0,.3), inset 0 1px rgba(255,255,255,.16);
+        backdrop-filter: blur(12px);
+    }
+    .hero-float-card.card-top { top: 9%; right: 1%; transform: rotate(7deg); }
+    .hero-float-card.card-bottom { bottom: 6%; left: 1%; transform: rotate(-7deg); }
+    .hero-spark { position:absolute; width:12px; height:12px; border-radius:4px; transform:rotate(45deg); background:#FFD36A; box-shadow:0 0 22px #FFB955; }
+    .hero-spark.spark-a { top:17%; left:13%; }
+    .hero-spark.spark-b { bottom:14%; right:12%; width:8px; height:8px; background:#FF709C; box-shadow:0 0 18px #FF709C; }
+    .workflow-rail {
+        display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px;
+        margin: 0 0 24px;
+    }
+    .workflow-card {
+        position: relative; display: flex; align-items: center; gap: 12px; min-height: 74px;
+        padding: 13px 15px; overflow: hidden; border-radius: 17px;
+        background: linear-gradient(145deg, rgba(24,30,45,.94), rgba(14,18,29,.92));
+        border: 1px solid rgba(175,190,220,.14);
+        box-shadow: 0 10px 24px rgba(0,0,0,.19), inset 0 1px rgba(255,255,255,.055);
+        transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    }
+    .workflow-card:hover { transform: translateY(-4px); border-color: rgba(37,244,238,.36); box-shadow: 0 16px 30px rgba(0,0,0,.27); }
+    .workflow-icon {
+        position: relative; flex: 0 0 42px; height: 42px; display: grid; place-items: center;
+        border-radius: 13px; color: white; font-size: 1.22rem; font-weight: 900;
+        text-shadow: 0 2px 5px rgba(0,0,0,.25);
+        transform: perspective(100px) rotateY(-9deg) rotateX(6deg);
+        box-shadow: 0 5px 0 rgba(0,0,0,.32), 0 9px 18px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.35);
+    }
+    .workflow-icon svg { width: 23px; height: 23px; overflow: visible; filter: drop-shadow(0 1px 2px rgba(20,10,35,.35)); }
+    .workflow-icon.icon-eda { background: linear-gradient(145deg,#B18AFF,#7545E8); }
+    .workflow-icon.icon-fe { background: linear-gradient(145deg,#FFCB67,#F17B43); }
+    .workflow-icon.icon-ai { background: linear-gradient(145deg,#FF779A,#E23C76); }
+    .workflow-icon.icon-results { background: linear-gradient(145deg,#53ECDD,#1797AD); }
+    .workflow-label { color: #F3F5FC; font-size: .84rem; font-weight: 800; }
+    .workflow-caption { color: #98A5BA; font-size: .69rem; margin-top: 3px; }
+    @keyframes prismFloat { 0%,100% { margin-top: 0; } 50% { margin-top: -10px; } }
+    @media (max-width: 780px) {
+        .brand-hero { grid-template-columns: 1fr; padding: 25px; }
+        .hero-art { min-height: 205px; }
+        .hero-prism { --cube: 112px; }
+        .hero-orbit { width: 220px; }
+        .workflow-rail { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width: 440px) {
+        .workflow-rail { grid-template-columns: 1fr 1fr; gap: 8px; }
+        .workflow-card { padding: 10px; gap: 9px; }
+        .workflow-icon { flex-basis: 36px; height: 36px; }
+        .hero-float-card { font-size: .66rem; }
+    }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
 # ─────────────────────────────────────────────────────────────────────────────
-# TikTok-branded page header
-# ─────────────────────────────────────────────────────────────────────────────
+# Product hero: vivid brand moment with a lightweight, layered 3D prism.
 st.markdown(
     """
-    <div style="display:flex; align-items:center; gap:18px; padding:16px 0 8px 0;">
-        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Cyan shadow layer -->
-            <path d="M19.59 6.69a4.83 4.83 0 0 1-4.77-4.78V0h-5.37v32.73a2.89 2.89 0 1 1-2.89-2.89 2.84 2.84 0 0 1 .79.11V24.5a8.28 8.28 0 1 0 7.47 8.23V15.86a16.73 16.73 0 0 0 9.78 3.12V13.6a4.85 4.85 0 0 1-4.78-4.77"
-                  fill="#25F4EE" transform="translate(2,2)"/>
-            <!-- Red main layer -->
-            <path d="M19.59 6.69a4.83 4.83 0 0 1-4.77-4.78V0h-5.37v32.73a2.89 2.89 0 1 1-2.89-2.89 2.84 2.84 0 0 1 .79.11V24.5a8.28 8.28 0 1 0 7.47 8.23V15.86a16.73 16.73 0 0 0 9.78 3.12V13.6a4.85 4.85 0 0 1-4.78-4.77"
-                  fill="#FE2C55" transform="translate(-1,-1)"/>
-            <!-- White center -->
-            <path d="M19.59 6.69a4.83 4.83 0 0 1-4.77-4.78V0h-5.37v32.73a2.89 2.89 0 1 1-2.89-2.89 2.84 2.84 0 0 1 .79.11V24.5a8.28 8.28 0 1 0 7.47 8.23V15.86a16.73 16.73 0 0 0 9.78 3.12V13.6a4.85 4.85 0 0 1-4.78-4.77"
-                  fill="#FFFFFF" transform="translate(0.5,0.5)"/>
-        </svg>
-        <div>
-            <div style="font-size:2rem; font-weight:900;
-                        background:linear-gradient(90deg,#FE2C55,#25F4EE);
-                        -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-                        background-clip:text; line-height:1.1;">
-                TikTok Analytics Platform
-            </div>
-            <div style="color:#8A8A8A; font-size:0.85rem; letter-spacing:2px; text-transform:uppercase;">
-                PACE Pipeline — Claim vs Opinion Classifier
-            </div>
+    <section class="brand-hero" aria-label="TikTok Analytics Platform, panel de análisis">
+      <div class="hero-copy">
+        <div class="hero-kicker">PACE · CREATOR INTELLIGENCE</div>
+        <h1 class="hero-title">De datos a <span>decisiones.</span></h1>
+        <p class="hero-description">
+          Explora el rendimiento del contenido, entrena modelos y descubre señales
+          que ayudan a entender cada publicación.
+        </p>
+        <div class="hero-chips">
+          <span class="hero-chip">✦ TikTok Analytics</span>
+          <span class="hero-chip">◈ Clasificación inteligente</span>
+          <span class="hero-chip">↗ Insights interactivos</span>
         </div>
+      </div>
+      <div class="hero-art" role="img" aria-label="Ilustración tridimensional de un cubo de datos en colores vivos">
+        <div class="hero-orbit"></div><div class="hero-orbit orbit-two"></div>
+        <div class="hero-spark spark-a"></div><div class="hero-spark spark-b"></div>
+        <div class="hero-prism">
+          <div class="prism-face prism-front"></div>
+          <div class="prism-face prism-side"></div>
+          <div class="prism-face prism-top"></div>
+          <div class="prism-symbol"><svg viewBox="0 0 48 32" fill="none" aria-hidden="true">
+            <path d="M3 27L15 18L23 22L40 5" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M31 5H40V14" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg></div>
+        </div>
+        <div class="hero-float-card card-top">✦ DATA IN MOTION</div>
+        <div class="hero-float-card card-bottom">3D · AI · INSIGHTS</div>
+      </div>
+    </section>
+    <div class="workflow-rail" aria-label="Flujo de trabajo">
+      <div class="workflow-card"><div class="workflow-icon icon-eda"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V5M4 19H21" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="m7 15 4-4 3 2 5-7" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="6" r="1.4" fill="white"/></svg></div><div><div class="workflow-label">Explorar</div><div class="workflow-caption">Datos y patrones</div></div></div>
+      <div class="workflow-card"><div class="workflow-icon icon-fe"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14" stroke="white" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="6" r="2" fill="#F6A84D" stroke="white" stroke-width="1.5"/><circle cx="15" cy="12" r="2" fill="#F6A84D" stroke="white" stroke-width="1.5"/><circle cx="8" cy="18" r="2" fill="#F6A84D" stroke="white" stroke-width="1.5"/></svg></div><div><div class="workflow-label">Preparar</div><div class="workflow-caption">Features con contexto</div></div></div>
+      <div class="workflow-card"><div class="workflow-icon icon-ai"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 2 1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9L12 2Z" fill="white"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" fill="#FFD5E1"/></svg></div><div><div class="workflow-label">Entrenar</div><div class="workflow-caption">Modelos inteligentes</div></div></div>
+      <div class="workflow-card"><div class="workflow-icon icon-results"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V5M4 19h16" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M8 16v-4m4 4V8m4 8V5m4 11v-6" stroke="white" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><div class="workflow-label">Descubrir</div><div class="workflow-caption">Resultados accionables</div></div></div>
     </div>
-    <div class="neon-divider"></div>
     """,
     unsafe_allow_html=True,
 )
