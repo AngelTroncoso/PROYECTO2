@@ -234,6 +234,129 @@ st.markdown(
         transform: translateY(-6px) scale(1.02);
         box-shadow: 0 12px 32px rgba(254,44,85,0.3);
     }
+
+    /* ── 2026 interface layer: glass, depth and a quiet data grid ── */
+    :root {
+        color-scheme: dark;
+        --surface: rgba(17, 22, 33, 0.84);
+        --surface-raised: rgba(25, 32, 46, 0.92);
+        --line: rgba(158, 177, 207, 0.14);
+        --muted: #A9B4C7;
+        --cyan-glow: rgba(37, 244, 238, 0.12);
+        --pink-glow: rgba(254, 44, 85, 0.12);
+    }
+    .stApp {
+        background:
+            radial-gradient(ellipse at 12% 2%, var(--pink-glow), transparent 30rem),
+            radial-gradient(ellipse at 88% 12%, var(--cyan-glow), transparent 34rem),
+            linear-gradient(145deg, #080A10 0%, #0B0E16 52%, #090B12 100%) !important;
+    }
+    .stApp::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.16;
+        background-image: linear-gradient(rgba(150, 175, 210, .08) 1px, transparent 1px),
+                          linear-gradient(90deg, rgba(150, 175, 210, .08) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: linear-gradient(to bottom, black, transparent 78%);
+    }
+    [data-testid="stAppViewContainer"] > .main,
+    [data-testid="stSidebar"] > div:first-child { position: relative; z-index: 1; }
+    [data-testid="stMainBlockContainer"] { padding-top: 1.3rem; }
+
+    /* Frosted navigation rail */
+    section[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, rgba(15, 19, 29, .97), rgba(9, 12, 19, .96)) !important;
+        border-right: 1px solid rgba(37, 244, 238, .22);
+        border-left: 0;
+        box-shadow: 14px 0 45px rgba(0, 0, 0, .22);
+        backdrop-filter: blur(18px);
+    }
+    section[data-testid="stSidebar"] [data-testid="stFileUploader"] section {
+        background: rgba(20, 27, 39, .72);
+        border: 1px dashed rgba(37, 244, 238, .42);
+        border-radius: 16px;
+    }
+
+    /* A raised, tactile layer for controls and data surfaces */
+    .stButton > button, .stDownloadButton > button {
+        background: linear-gradient(135deg, #FE2C55 0%, #C92C76 48%, #25AEBB 100%) !important;
+        color: #fff !important;
+        border: 1px solid rgba(255,255,255,.2) !important;
+        border-radius: 13px !important;
+        box-shadow: 0 7px 0 rgba(5, 8, 14, .8), 0 12px 28px rgba(254,44,85,.18),
+                    inset 0 1px 0 rgba(255,255,255,.24) !important;
+        transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+    .stButton > button:hover, .stDownloadButton > button:hover {
+        transform: translateY(-2px);
+        filter: saturate(1.18) brightness(1.08);
+        box-shadow: 0 9px 0 rgba(5, 8, 14, .8), 0 18px 36px rgba(37,244,238,.16) !important;
+    }
+    .stButton > button:active, .stDownloadButton > button:active {
+        transform: translateY(2px);
+        box-shadow: 0 3px 0 rgba(5, 8, 14, .8) !important;
+    }
+    .stButton > button:focus-visible, .stDownloadButton > button:focus-visible,
+    [data-baseweb="tab"]:focus-visible {
+        outline: 2px solid #25F4EE !important;
+        outline-offset: 3px;
+    }
+    [data-testid="stPlotlyChart"], [data-testid="stDataFrame"],
+    [data-testid="stTable"], [data-testid="stAlert"] {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 16px 42px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255,255,255,.035);
+    }
+    [data-testid="stPlotlyChart"] { background: var(--surface); padding: 8px; }
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 6px;
+        background: rgba(16, 21, 32, .78);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 6px;
+        backdrop-filter: blur(16px);
+    }
+    .stTabs [data-baseweb="tab"] { border-radius: 11px; transition: background .2s ease, transform .2s ease; }
+    .stTabs [data-baseweb="tab"]:hover { background: rgba(255,255,255,.06); transform: translateY(-1px); }
+    .stTabs [aria-selected="true"] {
+        background: linear-gradient(120deg, rgba(254,44,85,.22), rgba(37,244,238,.15)) !important;
+        color: #fff !important;
+        box-shadow: inset 0 0 0 1px rgba(37,244,238,.28), 0 5px 18px rgba(37,244,238,.08);
+    }
+    [data-testid="stMetric"] {
+        background: linear-gradient(145deg, rgba(25,32,46,.86), rgba(13,17,27,.9));
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        padding: 16px 18px;
+        box-shadow: 0 12px 28px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.05);
+        transition: transform .22s ease, border-color .22s ease;
+    }
+    [data-testid="stMetric"]:hover { transform: translateY(-3px); border-color: rgba(37,244,238,.38); }
+    h1, h2, h3 { letter-spacing: -.025em; }
+    p, [data-testid="stMarkdownContainer"] li { color: #D1D8E5; }
+    [data-testid="stCaptionContainer"], small { color: var(--muted) !important; }
+    .neon-divider { height: 1px; opacity: .72; animation: none; }
+
+    @media (max-width: 760px) {
+        [data-testid="stMainBlockContainer"] { padding: .8rem 1rem 2rem; }
+        .stTabs [data-baseweb="tab-list"] { overflow-x: auto; }
+        .stTabs [data-baseweb="tab"] { padding: .45rem .65rem; }
+        [data-testid="stMetric"] { padding: 12px; }
+        .stButton > button, .stDownloadButton > button { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            scroll-behavior: auto !important;
+            animation-duration: .01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: .01ms !important;
+        }
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -717,23 +840,138 @@ animateCount('cnt2', {missing_pct}, 1, '%');
         st.subheader("Descriptive Statistics")
         st.dataframe(df.describe(include="all").T, use_container_width=True)
 
-        # ── Correlation heatmap ───────────────────────────────────────────────
+        # ── Correlation heatmap (interactive go.Heatmap with hover) ──────────
         num_df = df.select_dtypes(include="number")
         if num_df.shape[1] >= 2:
             st.markdown('<div style="height:1px;background:linear-gradient(90deg,transparent,#2A2A3E,transparent);margin:2rem 0;"></div>', unsafe_allow_html=True)
             st.subheader("Correlation Heatmap")
-            corr = num_df.corr()
-            fig_corr = px.imshow(
-                corr,
-                text_auto=".2f",
-                color_continuous_scale=["#1A1A2E", "#25F4EE", "#FE2C55"],
-                zmin=-1,
-                zmax=1,
-                title="Pearson Correlation",
-                aspect="auto",
-            )
-            apply_plotly_layout(fig_corr)
+            corr = num_df.corr().round(3)
+            fig_corr = go.Figure(go.Heatmap(
+                z=corr.values,
+                x=corr.columns.tolist(),
+                y=corr.index.tolist(),
+                colorscale=[[0, '#25F4EE'], [0.5, '#1A1A2E'], [1, '#FE2C55']],
+                text=corr.values.round(2),
+                texttemplate='%{text}',
+                hovertemplate='%{x} vs %{y}: %{z}<extra></extra>',
+                showscale=True,
+                zmin=-1, zmax=1,
+            ))
+            fig_corr.update_layout(**PLOTLY_LAYOUT, title='Feature Correlation Matrix')
             st.plotly_chart(fig_corr, use_container_width=True)
+
+            # ── 2D Scatter — class separation ─────────────────────────────────
+            st.markdown('<div style="height:1px;background:linear-gradient(90deg,transparent,#2A2A3E,transparent);margin:2rem 0;"></div>', unsafe_allow_html=True)
+            st.subheader("Class Separation Scatter")
+            top2 = df.select_dtypes(include='number').var().nlargest(2).index.tolist()
+            if len(top2) >= 2 and target_col and target_col in df.columns:
+                _classes_sorted = sorted(df[target_col].astype(str).dropna().unique())
+                _class0 = _classes_sorted[0] if len(_classes_sorted) > 0 else None
+                _class1 = _classes_sorted[1] if len(_classes_sorted) > 1 else None
+                _cmap = {}
+                if _class0 is not None:
+                    _cmap[_class0] = '#25F4EE'
+                if _class1 is not None:
+                    _cmap[_class1] = '#FE2C55'
+                _plot_df = df[[top2[0], top2[1], target_col]].copy()
+                _plot_df[target_col] = _plot_df[target_col].astype(str)
+                fig_scatter = px.scatter(
+                    _plot_df, x=top2[0], y=top2[1],
+                    color=target_col,
+                    color_discrete_map=_cmap,
+                    opacity=0.6,
+                    title=f'Class Separation: {top2[0]} vs {top2[1]}',
+                    labels={top2[0]: top2[0], top2[1]: top2[1]},
+                )
+                fig_scatter.update_traces(marker=dict(size=5))
+                fig_scatter.update_layout(**PLOTLY_LAYOUT)
+                st.plotly_chart(fig_scatter, use_container_width=True)
+
+            # ── Interactive 3D feature space (bounded sample for browser performance) ──
+            _three_d_features = num_df.drop(
+                columns=[target_col] if target_col in num_df.columns else [],
+                errors="ignore",
+            )
+            if _three_d_features.shape[1] >= 3:
+                with st.expander("🌐 Explore the feature space in 3D", expanded=False):
+                    st.caption(
+                        "Rotate, zoom and inspect observations across three numeric features. "
+                        "Large datasets are sampled to keep the chart responsive."
+                    )
+                    _default_axes = _three_d_features.var().nlargest(3).index.tolist()
+                    _axis_cols = st.columns(3)
+                    _axis_x = _axis_cols[0].selectbox(
+                        "X axis", _three_d_features.columns, index=list(_three_d_features.columns).index(_default_axes[0]), key="eda_3d_x"
+                    )
+                    _axis_y = _axis_cols[1].selectbox(
+                        "Y axis", _three_d_features.columns, index=list(_three_d_features.columns).index(_default_axes[1]), key="eda_3d_y"
+                    )
+                    _axis_z = _axis_cols[2].selectbox(
+                        "Z axis", _three_d_features.columns, index=list(_three_d_features.columns).index(_default_axes[2]), key="eda_3d_z"
+                    )
+                    _plot_columns = [_axis_x, _axis_y, _axis_z]
+                    if target_col in df.columns:
+                        _plot_columns.append(target_col)
+                    _space_df = df[_plot_columns].dropna().copy()
+                    if len(_space_df) > 1200:
+                        _space_df = _space_df.sample(n=1200, random_state=42)
+                    if target_col in _space_df.columns:
+                        _space_df[target_col] = _space_df[target_col].astype(str)
+                        _class_labels = sorted(_space_df[target_col].unique())
+                        _space_colors = {
+                            label: color for label, color in zip(
+                                _class_labels, ["#25F4EE", "#FE2C55", "#B794F6", "#F6C85F"]
+                            )
+                        }
+                        fig_3d = px.scatter_3d(
+                            _space_df, x=_axis_x, y=_axis_y, z=_axis_z,
+                            color=target_col, color_discrete_map=_space_colors,
+                            opacity=0.78, hover_data=[target_col],
+                        )
+                    else:
+                        fig_3d = px.scatter_3d(_space_df, x=_axis_x, y=_axis_y, z=_axis_z, opacity=0.78)
+                    fig_3d.update_traces(marker=dict(size=3, line=dict(width=0)))
+                    fig_3d.update_layout(
+                        **PLOTLY_LAYOUT,
+                        height=560,
+                        margin=dict(l=0, r=0, t=28, b=0),
+                        scene=dict(
+                            bgcolor="rgba(10, 14, 23, .65)",
+                            xaxis=dict(title=_axis_x, backgroundcolor="rgba(17,22,33,.5)", gridcolor="rgba(169,180,199,.16)", color="#D8E1EF"),
+                            yaxis=dict(title=_axis_y, backgroundcolor="rgba(17,22,33,.5)", gridcolor="rgba(169,180,199,.16)", color="#D8E1EF"),
+                            zaxis=dict(title=_axis_z, backgroundcolor="rgba(17,22,33,.5)", gridcolor="rgba(169,180,199,.16)", color="#D8E1EF"),
+                            camera=dict(eye=dict(x=1.55, y=1.55, z=1.15)),
+                        ),
+                        legend_title_text=target_col if target_col in _space_df.columns else "",
+                    )
+                    st.plotly_chart(fig_3d, use_container_width=True, config={"scrollZoom": False})
+
+            # ── Animated histograms (marginal box) ────────────────────────────
+            if target_col and target_col in df.columns:
+                _classes_sorted2 = sorted(df[target_col].astype(str).dropna().unique())
+                _c0 = _classes_sorted2[0] if len(_classes_sorted2) > 0 else None
+                _c1 = _classes_sorted2[1] if len(_classes_sorted2) > 1 else None
+                _cmap2 = {}
+                if _c0 is not None:
+                    _cmap2[_c0] = '#25F4EE'
+                if _c1 is not None:
+                    _cmap2[_c1] = '#FE2C55'
+                with st.expander('📊 Feature Distributions by Class'):
+                    _num_cols = df.select_dtypes(include='number').columns[:4]
+                    _hist_df = df[list(_num_cols) + [target_col]].copy()
+                    _hist_df[target_col] = _hist_df[target_col].astype(str)
+                    for _col in _num_cols:
+                        fig_hist = px.histogram(
+                            _hist_df, x=_col, color=target_col,
+                            barmode='overlay',
+                            marginal='box',
+                            opacity=0.75,
+                            color_discrete_map=_cmap2,
+                            title=f'Distribution of {_col}',
+                            nbins=40,
+                        )
+                        fig_hist.update_layout(**PLOTLY_LAYOUT)
+                        st.plotly_chart(fig_hist, use_container_width=True)
 
     # ─────────────────────────────────────────────────────────────────────────
     # TAB 2 — Feature Engineering
