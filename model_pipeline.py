@@ -121,7 +121,13 @@ def prepare_splits(
 # 4. Train Random Forest
 # ---------------------------------------------------------------------------
 
-def train_rf(X_train: pd.DataFrame, y_train: pd.Series) -> GridSearchCV:
+def train_rf(
+    X_train: pd.DataFrame,
+    y_train: pd.Series,
+    param_grid: dict | None = None,
+    cv: int = 5,
+    n_jobs: int = -1,
+) -> GridSearchCV:
     """
     Fits a GridSearchCV over RandomForestClassifier.
     Primary scoring metric: recall.
@@ -130,8 +136,8 @@ def train_rf(X_train: pd.DataFrame, y_train: pd.Series) -> GridSearchCV:
     -------
     Fitted GridSearchCV object.
     """
-    rf = RandomForestClassifier(random_state=42, n_jobs=-1)
-    param_grid = {
+    rf = RandomForestClassifier(random_state=42, n_jobs=n_jobs)
+    param_grid = param_grid or {
         "n_estimators": [100, 200],
         "max_depth": [None, 5, 10],
         "min_samples_leaf": [1, 2],
@@ -142,8 +148,8 @@ def train_rf(X_train: pd.DataFrame, y_train: pd.Series) -> GridSearchCV:
         param_grid=param_grid,
         scoring=scoring,
         refit="recall",
-        cv=5,
-        n_jobs=-1,
+        cv=cv,
+        n_jobs=n_jobs,
     )
     rf_cv.fit(X_train, y_train)
     return rf_cv
@@ -153,7 +159,13 @@ def train_rf(X_train: pd.DataFrame, y_train: pd.Series) -> GridSearchCV:
 # 5. Train XGBoost
 # ---------------------------------------------------------------------------
 
-def train_xgb(X_train: pd.DataFrame, y_train: pd.Series) -> GridSearchCV:
+def train_xgb(
+    X_train: pd.DataFrame,
+    y_train: pd.Series,
+    param_grid: dict | None = None,
+    cv: int = 5,
+    n_jobs: int = -1,
+) -> GridSearchCV:
     """
     Fits a GridSearchCV over XGBClassifier.
     Primary scoring metric: recall.
@@ -166,10 +178,10 @@ def train_xgb(X_train: pd.DataFrame, y_train: pd.Series) -> GridSearchCV:
         objective="binary:logistic",
         eval_metric="logloss",
         random_state=42,
-        n_jobs=-1,
+        n_jobs=n_jobs,
         verbosity=0,
     )
-    param_grid = {
+    param_grid = param_grid or {
         "n_estimators": [100, 200],
         "max_depth": [3, 5],
         "learning_rate": [0.1, 0.3],
@@ -180,8 +192,8 @@ def train_xgb(X_train: pd.DataFrame, y_train: pd.Series) -> GridSearchCV:
         param_grid=param_grid,
         scoring=scoring,
         refit="recall",
-        cv=5,
-        n_jobs=-1,
+        cv=cv,
+        n_jobs=n_jobs,
     )
     xgb_cv.fit(X_train, y_train)
     return xgb_cv
