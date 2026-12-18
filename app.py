@@ -13,6 +13,7 @@ import plotly.express as px
 import plotly.figure_factory as ff
 import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
 
 import model_pipeline as mp
 
@@ -199,6 +200,40 @@ st.markdown(
     h1, h2, h3, h4 { color: #FFFFFF !important; }
     p, label, span { color: #FFFFFF; }
     .stDataFrame { background: #1A1A2E !important; }
+
+    /* ── Pulse animation on status dot ── */
+    @keyframes pulse {
+        0%   { box-shadow: 0 0 0 0   rgba(254,44,85,0.7); }
+        70%  { box-shadow: 0 0 0 8px rgba(254,44,85,0);   }
+        100% { box-shadow: 0 0 0 0   rgba(254,44,85,0);   }
+    }
+    .status-dot-active { animation: pulse 2s infinite; }
+
+    /* ── Neon divider pulse ── */
+    @keyframes neonPulse {
+        0%, 100% { opacity: 1;   }
+        50%       { opacity: 0.5; }
+    }
+    .neon-divider { animation: neonPulse 2s ease-in-out infinite; }
+
+    /* ── Tab content fade-in ── */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: translateY(0);    }
+    }
+    [data-testid='stTabsContent'] > div {
+        animation: fadeIn 0.4s ease forwards;
+    }
+
+    /* ── Hover card lift ── */
+    .hover-card {
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        cursor: pointer;
+    }
+    .hover-card:hover {
+        transform: translateY(-6px) scale(1.02);
+        box-shadow: 0 12px 32px rgba(254,44,85,0.3);
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -325,7 +360,7 @@ with st.sidebar:
         st.markdown(
             f"""<div style="background:#1A1A2E; border:1px solid #2A2A3E; border-radius:10px;
                             padding:8px 12px; margin:8px 0; font-size:0.82rem;">
-                    <span style="color:#00C851;">●</span>
+                    <span class="status-dot-active" style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#00C851;"></span>
                     <strong style="color:#FFFFFF;"> Ready</strong>
                     <span style="color:#8A8A8A;"> — {df_raw.shape[0]:,} rows × {df_raw.shape[1]} cols</span>
                 </div>""",
@@ -403,22 +438,22 @@ if st.session_state["df_raw"] is None:
             </div>
         </div>
         <div class="feature-cards-row">
-            <div class="feature-card">
+            <div class="feature-card hover-card">
                 <div class="feature-card-icon">📊</div>
                 <div class="feature-card-title">EDA</div>
                 <div class="feature-card-desc">Distribution, missing values, correlations</div>
             </div>
-            <div class="feature-card">
+            <div class="feature-card hover-card">
                 <div class="feature-card-icon">🔧</div>
                 <div class="feature-card-title">Feature Engineering</div>
                 <div class="feature-card-desc">Auto encoding, text length, dummy variables</div>
             </div>
-            <div class="feature-card">
+            <div class="feature-card hover-card">
                 <div class="feature-card-icon">🤖</div>
                 <div class="feature-card-title">Model Training</div>
                 <div class="feature-card-desc">RF & XGBoost with GridSearchCV 5-fold CV</div>
             </div>
-            <div class="feature-card">
+            <div class="feature-card hover-card">
                 <div class="feature-card-icon">🏆</div>
                 <div class="feature-card-title">Champion Selection</div>
                 <div class="feature-card-desc">Automatic champion by recall + F1</div>
@@ -442,28 +477,59 @@ else:
 
         # ── KPI cards ────────────────────────────────────────────────────────
         missing_pct = round(df.isna().mean().mean() * 100, 1)
-        n_classes = df[target_col].dropna().nunique() if target_col and target_col in df.columns else "—"
+        n_classes = df[target_col].dropna().nunique() if target_col and target_col in df.columns else 0
 
         if target_col and target_col in df.columns:
             vc = df[target_col].astype(str).value_counts()
-            balance_ratio = round(vc.min() / vc.max() * 100, 1) if len(vc) >= 2 else "—"
+            balance_ratio = round(vc.min() / vc.max() * 100, 1) if len(vc) >= 2 else 0.0
+            balance_is_num = len(vc) >= 2
         else:
-            balance_ratio = "—"
+            balance_ratio = 0.0
+            balance_is_num = False
 
-        kpi1, kpi2, kpi3, kpi4 = st.columns(4)
-        for col_widget, label, value in [
-            (kpi1, "Total Records", f"{df.shape[0]:,}"),
-            (kpi2, "Target Classes", str(n_classes)),
-            (kpi3, "Missing %", f"{missing_pct}%"),
-            (kpi4, "Class Balance", f"{balance_ratio}%" if balance_ratio != "—" else "—"),
-        ]:
-            col_widget.markdown(
-                f"""<div class="metric-card">
-                        <div class="metric-label">{label}</div>
-                        <div class="metric-value">{value}</div>
-                    </div>""",
-                unsafe_allow_html=True,
-            )
+        total_records = df.shape[0]
+
+        _kpi_html = f"""
+<div style='display:grid; grid-template-columns: repeat(4,1fr); gap:16px; margin-bottom:24px;'>
+  <div class='metric-card' style='background:#1A1A2E;border:1px solid #2A2A3E;border-radius:16px;padding:20px;text-align:center;'>
+    <div style='font-size:0.85rem;color:#8A8A8A;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;'>📊 Total Records</div>
+    <div id='cnt0' style='font-size:2.2rem;font-weight:800;background:linear-gradient(135deg,#FE2C55,#25F4EE);-webkit-background-clip:text;-webkit-text-fill-color:transparent;'>0</div>
+  </div>
+  <div class='metric-card' style='background:#1A1A2E;border:1px solid #2A2A3E;border-radius:16px;padding:20px;text-align:center;'>
+    <div style='font-size:0.85rem;color:#8A8A8A;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;'>🎯 Target Classes</div>
+    <div id='cnt1' style='font-size:2.2rem;font-weight:800;background:linear-gradient(135deg,#FE2C55,#25F4EE);-webkit-background-clip:text;-webkit-text-fill-color:transparent;'>0</div>
+  </div>
+  <div class='metric-card' style='background:#1A1A2E;border:1px solid #2A2A3E;border-radius:16px;padding:20px;text-align:center;'>
+    <div style='font-size:0.85rem;color:#8A8A8A;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;'>❓ Missing %</div>
+    <div id='cnt2' style='font-size:2.2rem;font-weight:800;background:linear-gradient(135deg,#FE2C55,#25F4EE);-webkit-background-clip:text;-webkit-text-fill-color:transparent;'>0%</div>
+  </div>
+  <div class='metric-card' style='background:#1A1A2E;border:1px solid #2A2A3E;border-radius:16px;padding:20px;text-align:center;'>
+    <div style='font-size:0.85rem;color:#8A8A8A;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;'>⚖️ Class Balance</div>
+    <div id='cnt3' style='font-size:2.2rem;font-weight:800;background:linear-gradient(135deg,#FE2C55,#25F4EE);-webkit-background-clip:text;-webkit-text-fill-color:transparent;'>{'0%' if balance_is_num else '—'}</div>
+  </div>
+</div>
+<script>
+function animateCount(id, target, decimals, suffix) {{
+  if (target === null) return;
+  var el = document.getElementById(id);
+  var duration = 1200;
+  var start = performance.now();
+  function update(now) {{
+    var t = Math.min((now - start) / duration, 1);
+    var ease = 1 - Math.pow(1 - t, 4);
+    var val = (target * ease).toFixed(decimals);
+    el.textContent = val + suffix;
+    if (t < 1) requestAnimationFrame(update);
+  }}
+  requestAnimationFrame(update);
+}}
+animateCount('cnt0', {total_records}, 0, '');
+animateCount('cnt1', {n_classes}, 0, '');
+animateCount('cnt2', {missing_pct}, 1, '%');
+{'animateCount(\'cnt3\', ' + str(balance_ratio) + ', 1, \'%\');' if balance_is_num else ''}
+</script>
+"""
+        components.html(_kpi_html, height=140)
 
         st.markdown('<div class="neon-divider"></div>', unsafe_allow_html=True)
 
@@ -640,6 +706,16 @@ else:
 
             if run_btn:
                 try:
+                    components.html("""
+<div style='display:flex;flex-direction:column;align-items:center;padding:1rem 2rem;'>
+  <svg width='48' height='48' viewBox='0 0 24 24' style='animation:spin 1s linear infinite;'>
+    <style>@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style>
+    <path d='M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.3 6.3 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.19 8.19 0 004.79 1.52V6.76a4.85 4.85 0 01-1.02-.07z' fill='#FE2C55'/>
+  </svg>
+  <p style='color:#FE2C55;font-weight:700;margin-top:0.5rem;font-size:1rem;'>Preparing data…</p>
+  <p style='color:#8A8A8A;font-size:0.8rem;margin-top:0;'>This may take a minute...</p>
+</div>
+""", height=130)
                     with st.spinner("🔄 Cleaning and engineering features…"):
                         df_clean = mp.load_and_clean(df, target_col, text_col)
                         df_eng   = mp.engineer_features(df_clean, text_col)
@@ -648,6 +724,16 @@ else:
                         X = X.select_dtypes(include="number")
                         st.session_state["feature_cols"] = X.columns.tolist()
 
+                    components.html("""
+<div style='display:flex;flex-direction:column;align-items:center;padding:1rem 2rem;'>
+  <svg width='48' height='48' viewBox='0 0 24 24' style='animation:spin 1s linear infinite;'>
+    <style>@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style>
+    <path d='M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.3 6.3 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.19 8.19 0 004.79 1.52V6.76a4.85 4.85 0 01-1.02-.07z' fill='#FE2C55'/>
+  </svg>
+  <p style='color:#FE2C55;font-weight:700;margin-top:0.5rem;font-size:1rem;'>Splitting data…</p>
+  <p style='color:#8A8A8A;font-size:0.8rem;margin-top:0;'>This may take a minute...</p>
+</div>
+""", height=130)
                     with st.spinner("✂️ Splitting into train / validation / test sets…"):
                         val_frac  = val_pct  / 100
                         test_frac = test_pct / 100
@@ -665,6 +751,16 @@ else:
                         f"Val: {len(X_val):,} | Test: {len(X_test):,}"
                     )
 
+                    components.html("""
+<div style='display:flex;flex-direction:column;align-items:center;padding:1rem 2rem;'>
+  <svg width='48' height='48' viewBox='0 0 24 24' style='animation:spin 1s linear infinite;'>
+    <style>@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style>
+    <path d='M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.3 6.3 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.19 8.19 0 004.79 1.52V6.76a4.85 4.85 0 01-1.02-.07z' fill='#FE2C55'/>
+  </svg>
+  <p style='color:#FE2C55;font-weight:700;margin-top:0.5rem;font-size:1rem;'>Training Random Forest…</p>
+  <p style='color:#8A8A8A;font-size:0.8rem;margin-top:0;'>This may take a minute...</p>
+</div>
+""", height=130)
                     with st.spinner("🌲 Training Random Forest (GridSearchCV, 5-fold)…"):
                         rf_cv = mp.train_rf(X_train, y_train)
                         st.session_state["rf_cv"] = rf_cv
@@ -672,6 +768,16 @@ else:
 
                     st.success(f"✅ RF best recall (CV): **{rf_cv.best_score_:.4f}**")
 
+                    components.html("""
+<div style='display:flex;flex-direction:column;align-items:center;padding:1rem 2rem;'>
+  <svg width='48' height='48' viewBox='0 0 24 24' style='animation:spin 1s linear infinite;'>
+    <style>@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style>
+    <path d='M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.3 6.3 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.19 8.19 0 004.79 1.52V6.76a4.85 4.85 0 01-1.02-.07z' fill='#FE2C55'/>
+  </svg>
+  <p style='color:#FE2C55;font-weight:700;margin-top:0.5rem;font-size:1rem;'>Training XGBoost…</p>
+  <p style='color:#8A8A8A;font-size:0.8rem;margin-top:0;'>This may take a minute...</p>
+</div>
+""", height=130)
                     with st.spinner("⚡ Training XGBoost (GridSearchCV, 5-fold)…"):
                         xgb_cv = mp.train_xgb(X_train, y_train)
                         st.session_state["xgb_cv"] = xgb_cv
@@ -679,6 +785,16 @@ else:
 
                     st.success(f"✅ XGB best recall (CV): **{xgb_cv.best_score_:.4f}**")
 
+                    components.html("""
+<div style='display:flex;flex-direction:column;align-items:center;padding:1rem 2rem;'>
+  <svg width='48' height='48' viewBox='0 0 24 24' style='animation:spin 1s linear infinite;'>
+    <style>@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style>
+    <path d='M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.3 6.3 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.19 8.19 0 004.79 1.52V6.76a4.85 4.85 0 01-1.02-.07z' fill='#FE2C55'/>
+  </svg>
+  <p style='color:#FE2C55;font-weight:700;margin-top:0.5rem;font-size:1rem;'>Selecting champion…</p>
+  <p style='color:#8A8A8A;font-size:0.8rem;margin-top:0;'>This may take a minute...</p>
+</div>
+""", height=130)
                     with st.spinner("🏆 Selecting champion…"):
                         champion_name, champion_model, val_results, cv_scores = mp.select_champion(
                             rf_cv, xgb_cv, X_val, y_val
@@ -688,6 +804,16 @@ else:
                         st.session_state["val_results"]    = val_results
                         st.session_state["cv_scores"]      = cv_scores
 
+                    components.html("""
+<div style='display:flex;flex-direction:column;align-items:center;padding:1rem 2rem;'>
+  <svg width='48' height='48' viewBox='0 0 24 24' style='animation:spin 1s linear infinite;'>
+    <style>@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style>
+    <path d='M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.3 6.3 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.19 8.19 0 004.79 1.52V6.76a4.85 4.85 0 01-1.02-.07z' fill='#FE2C55'/>
+  </svg>
+  <p style='color:#FE2C55;font-weight:700;margin-top:0.5rem;font-size:1rem;'>Evaluating on test set…</p>
+  <p style='color:#8A8A8A;font-size:0.8rem;margin-top:0;'>This may take a minute...</p>
+</div>
+""", height=130)
                     with st.spinner("📊 Evaluating champion on test set…"):
                         test_metrics = mp.evaluate_on_test(champion_model, X_test, y_test)
                         st.session_state["test_metrics"] = test_metrics
@@ -1097,7 +1223,7 @@ else:
 
             with col1:
                 st.markdown(
-                    """<div class="export-card">
+                    """<div class="export-card hover-card">
                            <div class="export-card-title">🤖 Champion Model</div>
                            <div class="export-card-desc">Serialised scikit-learn / XGBoost estimator</div>
                        </div>""",
@@ -1114,7 +1240,7 @@ else:
 
             with col2:
                 st.markdown(
-                    f"""<div class="export-card">
+                    f"""<div class="export-card hover-card">
                                <div class="export-card-title">📄 Predictions CSV</div>
                                <div class="export-card-desc">{len(pred_df):,} rows with actual vs predicted</div>
                            </div>""",
@@ -1130,7 +1256,7 @@ else:
 
             with col3:
                 st.markdown(
-                    """<div class="export-card">
+                    """<div class="export-card hover-card">
                            <div class="export-card-title">📋 Classification Report</div>
                            <div class="export-card-desc">Full metrics summary as plain text</div>
                        </div>""",
