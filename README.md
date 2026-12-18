@@ -29,10 +29,11 @@ The included sample dataset replicates the **TikTok Claim Classification** use-c
 - 📂 **CSV upload** — drag-and-drop any file; the app auto-detects columns
 - 🔎 **Interactive EDA** — shape, dtypes, missing-value chart, class balance, correlation heatmap (Plotly)
 - 🔧 **Feature Engineering** — optional text-length derivation, dummy encoding summary
-- 🤖 **AutoML training** — GridSearchCV for RF and XGB with progress indicators
+- 🧪 **Fictional demo data** — load a clearly labeled, reproducible TikTok-style dataset in the app
+- 🤖 **Tunable model search** — configure Random Forest and XGBoost hyperparameter grids and CV folds
 - 📈 **Side-by-side evaluation** — confusion matrices, champion highlighting, test-set metrics
 - 🏆 **Feature importance** — top-15 features bar chart
-- 💾 **Export** — download model (`.pkl`), predictions (`.csv`), classification report (`.txt`)
+- 💾 **Executive export** — download a self-contained HTML report, plus model (`.pkl`), predictions (`.csv`), and classification report (`.txt`)
 - ⚡ **State management** — `st.session_state` + `st.cache_data` prevent redundant recomputation
 
 ---
@@ -77,7 +78,7 @@ This creates `tiktok_dataset.csv` with 5 000 rows of realistic TikTok-style data
 
 ### Step 2 — Upload your CSV
 In the sidebar, click **"Browse files"** and select your CSV (e.g., `tiktok_dataset.csv`).  
-> _Screenshot placeholder: sidebar with file uploader_
+To explore the interface without a file, select **Cargar demo ficticia** in the sidebar. Demo results are labeled as synthetic in the app and report.
 
 ### Step 3 — Configure columns and splits
 - Select the **Target Column** (binary label).
@@ -93,8 +94,9 @@ Navigate to **📊 EDA** and **🔧 Feature Engineering** tabs to understand you
 > _Screenshot placeholder: EDA tab showing class balance pie chart and correlation heatmap_
 
 ### Step 5 — Train, evaluate, and export
-Go to **🤖 Model Training** and click **"🚀 Run Training Pipeline"**.  
-Once complete, switch to **📈 Evaluation** to compare models and **💾 Export** to download results.
+In **Entrenar**, configure the Random Forest and XGBoost search grids and the number of cross-validation folds, then run training. The app shows the estimated number of CV fits before starting.
+
+Review **Evaluación** and download the executive report from **Exportar**. The standalone HTML report can be printed or saved as PDF from a browser.
 
 > _Screenshot placeholder: Evaluation tab with side-by-side confusion matrices_
 
