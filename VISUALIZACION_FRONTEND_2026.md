@@ -146,9 +146,9 @@ Evitar gráficos 3D y efectos decorativos que no ayuden a responder una pregunta
 
 ## 11. Dirección visual aplicada
 
-La portada del dashboard adopta una composición más expresiva: titular de alto impacto, acentos coral, ámbar, violeta y turquesa, una ilustración isométrica de un prisma de datos y tarjetas 3D para las etapas de explorar, preparar, entrenar y descubrir. Las piezas se dibujan con SVG y CSS local, sin servicios externos, imágenes remotas ni dependencias adicionales.
+La portada del dashboard adopta una composición más expresiva: titular de alto impacto, acentos coral y turquesa inspirados en TikTok, el emblema de la plataforma sobre una placa con relieve y órbitas luminosas, y tarjetas con iconos 3D para las etapas de explorar, preparar, entrenar y descubrir. Las piezas se dibujan con SVG y CSS local, sin servicios externos, imágenes remotas ni dependencias adicionales.
 
-La ilustración funciona como identidad visual del producto; los gráficos analíticos siguen reservados para comunicar datos y resultados. La perspectiva, los reflejos y las sombras dan volumen a los iconos, con una animación suave que se desactiva cuando el sistema solicita movimiento reducido.
+El logo de TikTok conecta la portada con la plataforma; los gráficos analíticos siguen reservados para comunicar datos y resultados. La perspectiva, los reflejos y las sombras dan volumen al emblema y a los iconos, con una animación suave que se desactiva cuando el sistema solicita movimiento reducido.
 
 ## 12. Documentación de referencia
 
