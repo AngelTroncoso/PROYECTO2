@@ -149,25 +149,6 @@ st.markdown(
     }
 
     /* ── Feature cards on landing ── */
-    .feature-cards-row {
-        display: flex;
-        gap: 16px;
-        flex-wrap: wrap;
-        margin-top: 24px;
-    }
-    .feature-card {
-        flex: 1;
-        min-width: 180px;
-        background: #1A1A2E;
-        border: 1px solid #2A2A3E;
-        border-radius: 16px;
-        padding: 20px;
-        text-align: center;
-    }
-    .feature-card-icon { font-size: 2rem; margin-bottom: 8px; }
-    .feature-card-title { color: #FFFFFF; font-weight: 700; margin-bottom: 4px; }
-    .feature-card-desc { color: #8A8A8A; font-size: 0.8rem; }
-
     /* ── Predict result cards ── */
     .predict-claim {
         background: linear-gradient(135deg, #2A0A14 0%, #1A0A0E 100%);
@@ -265,7 +246,12 @@ st.markdown(
     }
     [data-testid="stAppViewContainer"] > .main,
     [data-testid="stSidebar"] > div:first-child { position: relative; z-index: 1; }
-    [data-testid="stMainBlockContainer"] { padding-top: 1.3rem; }
+    [data-testid="stMainBlockContainer"] {
+        max-width: 1500px;
+        margin-left: auto;
+        margin-right: auto;
+        padding-top: 1.3rem;
+    }
 
     /* Frosted navigation rail */
     section[data-testid="stSidebar"] {
@@ -365,10 +351,10 @@ st.markdown(
         display: grid;
         grid-template-columns: minmax(0, 1.12fr) minmax(260px, .88fr);
         align-items: center;
-        min-height: 310px;
+        min-height: 255px;
         gap: 1.2rem;
-        margin: 14px 0 20px;
-        padding: clamp(24px, 4vw, 44px);
+        margin: 10px 0 14px;
+        padding: clamp(22px, 3.2vw, 34px);
         overflow: hidden;
         border: 1px solid rgba(202, 213, 255, .19);
         border-radius: 30px;
@@ -407,23 +393,12 @@ st.markdown(
         -webkit-background-clip: text; background-clip: text;
     }
     .hero-description { max-width: 530px; color: #C1CADD !important; font-size: 1rem; line-height: 1.65; }
-    .hero-chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
-    .hero-chip {
-        padding: 8px 12px; border-radius: 11px; color: #E7ECFA;
-        font-size: .78rem; font-weight: 700; letter-spacing: .015em;
-        background: rgba(255,255,255,.075); border: 1px solid rgba(255,255,255,.1);
-        box-shadow: inset 0 1px rgba(255,255,255,.08);
-    }
-    .hero-art { position: relative; min-height: 245px; display: grid; place-items: center; perspective: 900px; }
+    .hero-art { position: relative; min-height: 205px; display: grid; place-items: center; perspective: 900px; }
     .hero-orbit {
         position: absolute; width: 285px; height: 142px; left: 50%; top: 53%;
         border: 1px solid rgba(123,240,255,.42); border-radius: 50%;
         transform: translate(-50%,-50%) rotate(-27deg) rotateX(62deg);
         box-shadow: 0 0 26px rgba(37,244,238,.1), inset 0 0 18px rgba(37,244,238,.08);
-    }
-    .hero-orbit.orbit-two {
-        width: 250px; height: 124px; border-color: rgba(255,111,160,.42);
-        transform: translate(-50%,-50%) rotate(42deg) rotateX(65deg);
     }
     .tiktok-emblem {
         position: relative; z-index: 2; display: grid; place-items: center;
@@ -441,60 +416,43 @@ st.markdown(
         border: 1px solid rgba(255,255,255,.07);
     }
     .tiktok-emblem svg { position: relative; z-index: 1; width: 112px; height: 112px; overflow: visible; filter: drop-shadow(0 9px 12px rgba(0,0,0,.32)); }
-    .hero-float-card {
-        position: absolute; z-index: 3; padding: 10px 13px; border-radius: 15px;
-        color: #F6F7FF; font-size: .73rem; font-weight: 800;
-        background: linear-gradient(145deg, rgba(43,51,73,.92), rgba(20,27,42,.86));
-        border: 1px solid rgba(255,255,255,.2);
-        box-shadow: 0 14px 28px rgba(0,0,0,.3), inset 0 1px rgba(255,255,255,.16);
-        backdrop-filter: blur(12px);
+    .brand-hero.has-data { min-height: 180px; padding-top: 20px; padding-bottom: 20px; }
+    .brand-hero.has-data .hero-art { min-height: 145px; }
+    .brand-hero.has-data .tiktok-emblem { width: 128px; height: 128px; }
+    .brand-hero.has-data .tiktok-emblem svg { width: 80px; height: 80px; }
+    .pace-progress {
+        display: flex; align-items: center; gap: 0; margin: 10px 0 12px;
+        padding: 13px 18px; border: 1px solid rgba(175,190,220,.13);
+        border-radius: 13px; background: rgba(16,20,30,.74);
     }
-    .hero-float-card.card-top { top: 9%; right: 1%; transform: rotate(7deg); }
-    .hero-float-card.card-bottom { bottom: 6%; left: 1%; transform: rotate(-7deg); }
-    .hero-spark { position:absolute; width:12px; height:12px; border-radius:4px; transform:rotate(45deg); background:#FFD36A; box-shadow:0 0 22px #FFB955; }
-    .hero-spark.spark-a { top:17%; left:13%; }
-    .hero-spark.spark-b { bottom:14%; right:12%; width:8px; height:8px; background:#FF709C; box-shadow:0 0 18px #FF709C; }
-    .workflow-rail {
-        display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px;
-        margin: 0 0 24px;
+    .pace-stage { display: flex; align-items: center; gap: 8px; color: #8791A4; white-space: nowrap; }
+    .pace-stage span:last-child { font-size: .69rem; font-weight: 700; letter-spacing: .08em; }
+    .pace-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #475064; }
+    .pace-stage.active { color: #F4F6FA; }
+    .pace-stage.active .pace-dot { background: #FE2C55; box-shadow: 0 0 10px rgba(254,44,85,.55); }
+    .pace-stage.done { color: #77DBCB; }
+    .pace-stage.done .pace-dot { background: #25BDAE; }
+    .pace-connector { height: 1px; flex: 1; min-width: 16px; margin: 0 12px; background: rgba(145,158,180,.22); }
+    .empty-state {
+        max-width: 650px; margin: 24px auto 44px; padding: 25px 28px;
+        border: 1px solid rgba(175,190,220,.14); border-radius: 17px;
+        background: linear-gradient(140deg, rgba(21,26,39,.92), rgba(14,18,28,.9));
+        box-shadow: 0 15px 34px rgba(0,0,0,.2);
     }
-    .workflow-card {
-        position: relative; display: flex; align-items: center; gap: 12px; min-height: 74px;
-        padding: 13px 15px; overflow: hidden; border-radius: 17px;
-        background: linear-gradient(145deg, rgba(24,30,45,.94), rgba(14,18,29,.92));
-        border: 1px solid rgba(175,190,220,.14);
-        box-shadow: 0 10px 24px rgba(0,0,0,.19), inset 0 1px rgba(255,255,255,.055);
-        transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
-    }
-    .workflow-card:hover { transform: translateY(-4px); border-color: rgba(37,244,238,.36); box-shadow: 0 16px 30px rgba(0,0,0,.27); }
-    .workflow-icon {
-        position: relative; flex: 0 0 42px; height: 42px; display: grid; place-items: center;
-        border-radius: 13px; color: white; font-size: 1.22rem; font-weight: 900;
-        text-shadow: 0 2px 5px rgba(0,0,0,.25);
-        transform: perspective(100px) rotateY(-9deg) rotateX(6deg);
-        box-shadow: 0 5px 0 rgba(0,0,0,.32), 0 9px 18px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.35);
-    }
-    .workflow-icon svg { width: 23px; height: 23px; overflow: visible; filter: drop-shadow(0 1px 2px rgba(20,10,35,.35)); }
-    .workflow-icon.icon-eda { background: linear-gradient(145deg,#B18AFF,#7545E8); }
-    .workflow-icon.icon-fe { background: linear-gradient(145deg,#FFCB67,#F17B43); }
-    .workflow-icon.icon-ai { background: linear-gradient(145deg,#FF779A,#E23C76); }
-    .workflow-icon.icon-results { background: linear-gradient(145deg,#53ECDD,#1797AD); }
-    .workflow-label { color: #F3F5FC; font-size: .84rem; font-weight: 800; }
-    .workflow-caption { color: #98A5BA; font-size: .69rem; margin-top: 3px; }
+    .empty-state h2 { margin: 0 0 7px; font-size: 1.12rem; color: #F4F6FA !important; }
+    .empty-state p { margin: 0; color: #A9B4C7 !important; font-size: .91rem; line-height: 1.55; }
+    .empty-state .requirements { margin-top: 12px; font-size: .77rem; color: #8791A4 !important; }
     @keyframes emblemFloat { 0%,100% { margin-top: 0; } 50% { margin-top: -8px; } }
     @media (max-width: 780px) {
         .brand-hero { grid-template-columns: 1fr; padding: 25px; }
-        .hero-art { min-height: 205px; }
+        .hero-art { min-height: 165px; }
         .tiktok-emblem { width: 150px; height: 150px; }
         .tiktok-emblem svg { width: 94px; height: 94px; }
         .hero-orbit { width: 220px; }
-        .workflow-rail { grid-template-columns: repeat(2,minmax(0,1fr)); }
-    }
-    @media (max-width: 440px) {
-        .workflow-rail { grid-template-columns: 1fr 1fr; gap: 8px; }
-        .workflow-card { padding: 10px; gap: 9px; }
-        .workflow-icon { flex-basis: 36px; height: 36px; }
-        .hero-float-card { font-size: .66rem; }
+        .pace-progress { padding: 12px 10px; }
+        .pace-connector { min-width: 8px; margin: 0 6px; }
+        .pace-stage { gap: 5px; }
+        .pace-stage span:last-child { font-size: .58rem; letter-spacing: .025em; }
     }
     </style>
     """,
@@ -502,49 +460,32 @@ st.markdown(
 )
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Product hero: vivid TikTok identity with a lightweight raised logo treatment.
+# Product hero: compact TikTok identity and one clear product message.
+_hero_class = "brand-hero has-data" if st.session_state.get("df_raw") is not None else "brand-hero"
 st.markdown(
-    """
-    <section class="brand-hero" aria-label="TikTok Analytics Platform, panel de análisis">
+    f"""
+    <section class="{_hero_class}" aria-label="TikTok Analytics Platform">
       <div class="hero-copy">
-        <div class="hero-kicker">PACE · CREATOR INTELLIGENCE</div>
+        <div class="hero-kicker">TIKTOK ANALYTICS · PACE</div>
         <h1 class="hero-title">De datos a <span>decisiones.</span></h1>
-        <p class="hero-description">
-          Explora el rendimiento del contenido, entrena modelos y descubre señales
-          que ayudan a entender cada publicación.
-        </p>
-        <div class="hero-chips">
-          <span class="hero-chip">✦ TikTok Analytics</span>
-          <span class="hero-chip">◈ Clasificación inteligente</span>
-          <span class="hero-chip">↗ Insights interactivos</span>
-        </div>
+        <p class="hero-description">Analiza contenido, entrena modelos y convierte señales en decisiones claras.</p>
       </div>
-      <div class="hero-art" role="img" aria-label="Logo tridimensional de TikTok sobre un fondo de órbitas luminosas">
-        <div class="hero-orbit"></div><div class="hero-orbit orbit-two"></div>
-        <div class="hero-spark spark-a"></div><div class="hero-spark spark-b"></div>
-        <div class="tiktok-emblem"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <div class="hero-art" role="img" aria-label="Logo de TikTok con relieve y los colores de la plataforma">
+        <div class="hero-orbit"></div>
+        <div class="tiktok-emblem">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
             <path d="M27.8 4v25.1a8.2 8.2 0 1 1-7.3-8.1v7a2.9 2.9 0 1 0 2.6 2.9V4h4.7Zm0 0c.6 5.2 3.8 8.1 9.2 8.5v6.1c-3.6-.1-6.7-1.2-9.2-3.1" transform="translate(-1 1)" stroke="#25F4EE" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M27.8 4v25.1a8.2 8.2 0 1 1-7.3-8.1v7a2.9 2.9 0 1 0 2.6 2.9V4h4.7Zm0 0c.6 5.2 3.8 8.1 9.2 8.5v6.1c-3.6-.1-6.7-1.2-9.2-3.1" transform="translate(1 -1)" stroke="#FE2C55" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M27.8 4v25.1a8.2 8.2 0 1 1-7.3-8.1v7a2.9 2.9 0 1 0 2.6 2.9V4h4.7Zm0 0c.6 5.2 3.8 8.1 9.2 8.5v6.1c-3.6-.1-6.7-1.2-9.2-3.1" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg></div>
+          </svg>
         </div>
-        <div class="hero-float-card card-top">✦ DATA IN MOTION</div>
-        <div class="hero-float-card card-bottom">3D · AI · INSIGHTS</div>
       </div>
     </section>
-    <div class="workflow-rail" aria-label="Flujo de trabajo">
-      <div class="workflow-card"><div class="workflow-icon icon-eda"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V5M4 19H21" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="m7 15 4-4 3 2 5-7" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="6" r="1.4" fill="white"/></svg></div><div><div class="workflow-label">Explorar</div><div class="workflow-caption">Datos y patrones</div></div></div>
-      <div class="workflow-card"><div class="workflow-icon icon-fe"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14" stroke="white" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="6" r="2" fill="#F6A84D" stroke="white" stroke-width="1.5"/><circle cx="15" cy="12" r="2" fill="#F6A84D" stroke="white" stroke-width="1.5"/><circle cx="8" cy="18" r="2" fill="#F6A84D" stroke="white" stroke-width="1.5"/></svg></div><div><div class="workflow-label">Preparar</div><div class="workflow-caption">Features con contexto</div></div></div>
-      <div class="workflow-card"><div class="workflow-icon icon-ai"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 2 1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9L12 2Z" fill="white"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" fill="#FFD5E1"/></svg></div><div><div class="workflow-label">Entrenar</div><div class="workflow-caption">Modelos inteligentes</div></div></div>
-      <div class="workflow-card"><div class="workflow-icon icon-results"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V5M4 19h16" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M8 16v-4m4 4V8m4 8V5m4 11v-6" stroke="white" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><div class="workflow-label">Descubrir</div><div class="workflow-caption">Resultados accionables</div></div></div>
-    </div>
     """,
     unsafe_allow_html=True,
 )
 
-# ─────────────────────────────────────────────────────────────────────────────
-# Session-state initialisation
-# ─────────────────────────────────────────────────────────────────────────────
+
 for key in [
     "df_raw", "df_clean", "df_eng",
     "X_train", "X_val", "X_test",
@@ -616,8 +557,7 @@ with st.sidebar:
     )
     st.markdown('<div class="neon-divider"></div>', unsafe_allow_html=True)
 
-    # ── 📂 Data section ──
-    st.markdown("**📂 Data Upload**")
+    st.markdown("**Datos**")
     uploaded = st.file_uploader("Upload CSV file", type=["csv"], label_visibility="collapsed")
 
     if uploaded is not None:
@@ -630,17 +570,17 @@ with st.sidebar:
             f"""<div style="background:#1A1A2E; border:1px solid #2A2A3E; border-radius:10px;
                             padding:8px 12px; margin:8px 0; font-size:0.82rem;">
                     <span class="status-dot-active" style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#00C851;"></span>
-                    <strong style="color:#FFFFFF;"> Ready</strong>
-                    <span style="color:#8A8A8A;"> — {df_raw.shape[0]:,} rows × {df_raw.shape[1]} cols</span>
+                    <strong style="color:#FFFFFF;"> Datos cargados</strong>
+                    <span style="color:#8A8A8A;"> — {df_raw.shape[0]:,} filas × {df_raw.shape[1]} columnas</span>
                 </div>""",
             unsafe_allow_html=True,
         )
 
         all_cols = df_raw.columns.tolist()
 
-        st.markdown("**🎯 Target & Features**")
+        st.markdown("**Objetivo y variables**")
         target_col = st.selectbox(
-            "Target Column",
+            "Columna objetivo",
             options=all_cols,
             index=0,
             help="Binary column to predict (e.g. claim_status)",
@@ -648,24 +588,24 @@ with st.sidebar:
 
         text_col_options = ["(none)"] + all_cols
         text_col_sel = st.selectbox(
-            "Text Column (optional)",
+            "Columna de texto (opcional)",
             options=text_col_options,
             index=0,
-            help="Free-text column — text_length will be derived and the raw column dropped.",
+            help="Se calculará la longitud del texto y se quitará la columna original.",
         )
         text_col = None if text_col_sel == "(none)" else text_col_sel
 
-        st.markdown("**📐 Split Ratios**")
-        train_pct = st.slider("Train %", 50, 80, 60, 5)
-        val_pct   = st.slider("Validation %", 10, 30, 20, 5)
+        st.markdown("**División de datos**")
+        train_pct = st.slider("Entrenamiento %", 50, 80, 60, 5)
+        val_pct   = st.slider("Validación %", 10, 30, 20, 5)
         test_pct  = 100 - train_pct - val_pct
         if test_pct <= 0:
-            st.error("Train + Validation must be < 100 %")
+            st.error("Entrenamiento + validación debe ser menor que 100 %")
             test_pct = 10
-        st.info(f"Test % (auto): **{test_pct}%**")
+        st.info(f"Prueba (automático): **{test_pct}%**")
 
-        st.markdown("**⚙️ Settings**")
-        seed = st.number_input("🌱 Random Seed", value=42, step=1, min_value=0)
+        st.markdown("**Ajustes**")
+        seed = st.number_input("Semilla aleatoria", value=42, step=1, min_value=0)
 
     else:
         # Status badge — awaiting upload
@@ -673,7 +613,7 @@ with st.sidebar:
             """<div style="background:#1A1A2E; border:1px solid #2A2A3E; border-radius:10px;
                            padding:8px 12px; margin:8px 0; font-size:0.82rem;">
                    <span style="color:#FE2C55;">●</span>
-                   <strong style="color:#FFFFFF;"> Upload data</strong>
+                    <strong style="color:#FFFFFF;"> Sin datos</strong>
                </div>""",
             unsafe_allow_html=True,
         )
@@ -688,182 +628,41 @@ with st.sidebar:
     )
 
 # ─────────────────────────────────────────────────────────────────────────────
-# PACE Progress Stepper + Breadcrumb
-# ─────────────────────────────────────────────────────────────────────────────
+# Compact text-only PACE progress; the sidebar remains the single upload/configuration area.
 def _stepper_html() -> str:
-    """Return the PACE stepper HTML with colours computed from session state."""
-    has_file     = st.session_state["df_raw"] is not None
-    has_trained  = st.session_state["rf_cv"] is not None
+    has_file = st.session_state["df_raw"] is not None
+    has_trained = st.session_state["rf_cv"] is not None
     has_champion = st.session_state["champion_model"] is not None
-
-    # Colour tokens
-    DONE   = ("#00C851", "#00C851", "#FFFFFF", "✓")
-    ACTIVE = ("#FE2C55", "#FE2C55", "#FE2C55", None)   # icon filled in below
-    IDLE   = ("#2A2A3E", "#2A2A3E", "#8A8A8A", None)
-
-    def step_tokens(state, default_icon):
-        bg, border, color, icon = state
-        return bg, border, color, (icon if icon else default_icon)
-
-    if has_champion:
-        s1 = step_tokens(DONE,   "📋")
-        s2 = step_tokens(DONE,   "🔍")
-        s3 = step_tokens(DONE,   "🏗️")
-        s4 = step_tokens(DONE,   "🚀")
-        line1 = ("#00C851", "#00C851")
-        line2 = ("#00C851", "#00C851")
-        line3 = ("#00C851", "#00C851")
-    elif has_trained:
-        s1 = step_tokens(DONE,   "📋")
-        s2 = step_tokens(DONE,   "🔍")
-        s3 = step_tokens(DONE,   "🏗️")
-        s4 = step_tokens(ACTIVE, "🚀")
-        line1 = ("#00C851", "#00C851")
-        line2 = ("#00C851", "#00C851")
-        line3 = ("#00C851", "#FE2C55")
-    elif has_file:
-        s1 = step_tokens(DONE,   "📋")
-        s2 = step_tokens(ACTIVE, "🔍")
-        s3 = step_tokens(IDLE,   "🏗️")
-        s4 = step_tokens(IDLE,   "🚀")
-        line1 = ("#00C851", "#FE2C55")
-        line2 = ("#2A2A3E", "#2A2A3E")
-        line3 = ("#2A2A3E", "#2A2A3E")
-    else:
-        s1 = step_tokens(ACTIVE, "📋")
-        s2 = step_tokens(IDLE,   "🔍")
-        s3 = step_tokens(IDLE,   "🏗️")
-        s4 = step_tokens(IDLE,   "🚀")
-        line1 = ("#2A2A3E", "#2A2A3E")
-        line2 = ("#2A2A3E", "#2A2A3E")
-        line3 = ("#2A2A3E", "#2A2A3E")
-
-    def step_div(bg, border, color, icon, label):
-        return f"""
-  <div style='display:flex;flex-direction:column;align-items:center;'>
-    <div style='width:40px;height:40px;border-radius:50%;background:{bg};border:2px solid {border};
-                display:flex;align-items:center;justify-content:center;font-size:1.1rem;
-                transition:all 0.3s;'>{icon}</div>
-    <span style='font-size:0.7rem;color:{color};margin-top:4px;font-weight:600;'>{label}</span>
-  </div>"""
-
-    def line_div(a, b):
-        return f"<div style='flex:1;height:2px;background:linear-gradient(90deg,{a},{b});margin:0 4px;margin-bottom:20px;'></div>"
-
-    html = f"""
-<div style='display:flex;align-items:center;justify-content:center;gap:0;margin:1.5rem 0;
-            padding:1rem;background:#0D0D0D;border-radius:16px;border:1px solid #2A2A3E;'>
-  {step_div(*s1, "PLAN")}
-  {line_div(*line1)}
-  {step_div(*s2, "ANALYZE")}
-  {line_div(*line2)}
-  {step_div(*s3, "CONSTRUCT")}
-  {line_div(*line3)}
-  {step_div(*s4, "EXECUTE")}
-</div>
-"""
-    return html
+    current = 4 if has_champion else 3 if has_trained else 1 if has_file else 0
+    labels = ["PLAN", "ANALIZAR", "CONSTRUIR", "EJECUTAR"]
+    parts = []
+    for index, label in enumerate(labels):
+        state = "done" if index < current else "active" if index == current else ""
+        parts.append(f"<div class='pace-stage {state}'><span class='pace-dot'></span><span>{label}</span></div>")
+        if index < len(labels) - 1:
+            parts.append("<div class='pace-connector'></div>")
+    return "<div class='pace-progress' aria-label='Progreso PACE'>" + "".join(parts) + "</div>"
 
 
-def _breadcrumb_text() -> str:
-    has_file     = st.session_state["df_raw"] is not None
-    has_trained  = st.session_state["rf_cv"] is not None
-    has_champion = st.session_state["champion_model"] is not None
+st.markdown(_stepper_html(), unsafe_allow_html=True)
 
-    if has_champion:
-        return "🏆 Pipeline complete — export your model"
-    elif has_trained:
-        return "✓ Model trained — check Evaluation tab →"
-    elif has_file:
-        return "✓ Data loaded — explore in EDA tab →"
-    else:
-        return "Upload your data to begin →"
-
-
-components.html(_stepper_html(), height=120)
-st.markdown(
-    f"<p style='text-align:center;color:#8A8A8A;font-size:0.85rem;margin-bottom:1rem;'>"
-    f"{_breadcrumb_text()}</p>",
-    unsafe_allow_html=True,
-)
-
-# ─────────────────────────────────────────────────────────────────────────────
 # Main area — tabs or landing
 # ─────────────────────────────────────────────────────────────────────────────
 if st.session_state["df_raw"] is None:
-    # ── LANDING — no file uploaded ────────────────────────────────────────────
     st.markdown(
         """
-        <div style="text-align:center; padding: 48px 0 32px 0;">
-            <div style="font-size:5rem; line-height:1;">🎵</div>
-            <div style="font-size:2.4rem; font-weight:900; margin-top:16px;
-                        background:linear-gradient(90deg,#FE2C55,#25F4EE);
-                        -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-                        background-clip:text;">
-                TikTok Analytics Platform
-            </div>
-            <div style="color:#8A8A8A; margin-top:8px; font-size:1rem; letter-spacing:1px;">
-                Upload a CSV on the left to launch the PACE Pipeline
-            </div>
-        </div>
-        <div class="feature-cards-row">
-            <div class="feature-card hover-card">
-                <div class="feature-card-icon">📊</div>
-                <div class="feature-card-title">EDA</div>
-                <div class="feature-card-desc">Distribution, missing values, correlations</div>
-            </div>
-            <div class="feature-card hover-card">
-                <div class="feature-card-icon">🔧</div>
-                <div class="feature-card-title">Feature Engineering</div>
-                <div class="feature-card-desc">Auto encoding, text length, dummy variables</div>
-            </div>
-            <div class="feature-card hover-card">
-                <div class="feature-card-icon">🤖</div>
-                <div class="feature-card-title">Model Training</div>
-                <div class="feature-card-desc">RF & XGBoost with GridSearchCV 5-fold CV</div>
-            </div>
-            <div class="feature-card hover-card">
-                <div class="feature-card-icon">🏆</div>
-                <div class="feature-card-title">Champion Selection</div>
-                <div class="feature-card-desc">Automatic champion by recall + F1</div>
-            </div>
-        </div>
-        <div style='margin-top:3rem;'>
-          <h3 style='text-align:center;color:#FFFFFF;margin-bottom:1.5rem;'>How it works</h3>
-          <div style='display:flex;justify-content:center;align-items:center;gap:0;flex-wrap:wrap;'>
-            <div style='text-align:center;padding:1rem;'>
-              <div style='width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#FE2C55,#25F4EE);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-weight:800;font-size:1.1rem;color:white;'>1</div>
-              <p style='color:#FFFFFF;font-weight:600;font-size:0.9rem;margin:0;'>Upload CSV</p>
-              <p style='color:#8A8A8A;font-size:0.78rem;margin:4px 0 0;'>Any binary classification dataset</p>
-            </div>
-            <div style='width:40px;height:2px;background:linear-gradient(90deg,#FE2C55,#25F4EE);margin-bottom:30px;'></div>
-            <div style='text-align:center;padding:1rem;'>
-              <div style='width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#FE2C55,#25F4EE);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-weight:800;font-size:1.1rem;color:white;'>2</div>
-              <p style='color:#FFFFFF;font-weight:600;font-size:0.9rem;margin:0;'>Explore Data</p>
-              <p style='color:#8A8A8A;font-size:0.78rem;margin:4px 0 0;'>EDA, missing values, distributions</p>
-            </div>
-            <div style='width:40px;height:2px;background:linear-gradient(90deg,#FE2C55,#25F4EE);margin-bottom:30px;'></div>
-            <div style='text-align:center;padding:1rem;'>
-              <div style='width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#FE2C55,#25F4EE);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-weight:800;font-size:1.1rem;color:white;'>3</div>
-              <p style='color:#FFFFFF;font-weight:600;font-size:0.9rem;margin:0;'>Train Models</p>
-              <p style='color:#8A8A8A;font-size:0.78rem;margin:4px 0 0;'>RF + XGBoost with GridSearchCV</p>
-            </div>
-            <div style='width:40px;height:2px;background:linear-gradient(90deg,#FE2C55,#25F4EE);margin-bottom:30px;'></div>
-            <div style='text-align:center;padding:1rem;'>
-              <div style='width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#FE2C55,#25F4EE);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-weight:800;font-size:1.1rem;color:white;'>4</div>
-              <p style='color:#FFFFFF;font-weight:600;font-size:0.9rem;margin:0;'>Get Results</p>
-              <p style='color:#8A8A8A;font-size:0.78rem;margin:4px 0 0;'>Champion model, SHAP, export</p>
-            </div>
-          </div>
-        </div>
+        <section class="empty-state">
+          <h2>Comienza con tus datos</h2>
+          <p>Sube un archivo CSV desde el panel lateral para explorar el contenido y ejecutar el análisis.</p>
+          <p class="requirements">Formato CSV · al menos 50 filas · una columna objetivo con dos clases</p>
+        </section>
         """,
         unsafe_allow_html=True,
     )
-
 else:
     # ── TABS ──────────────────────────────────────────────────────────────────
     tab_eda, tab_feat, tab_train, tab_eval, tab_export, tab_predict = st.tabs(
-        ["📊 EDA", "🔧 Feature Engineering", "🤖 Model Training", "📈 Evaluation", "💾 Export", "🔮 Predict"]
+        ["Explorar", "Preparar", "Entrenar", "Evaluación", "Exportar", "Predecir"]
     )
 
     # ─────────────────────────────────────────────────────────────────────────
